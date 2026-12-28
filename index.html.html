@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -50,22 +49,15 @@
     .app { max-width: 540px; margin: 0 auto; }
 
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 10px;
     }
     h1 { margin: 0; font-size: 1.48rem; font-weight: 700; letter-spacing: -0.02em; }
     .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 
     .pill-nav {
-      display: flex;
-      gap: 4px;
-      background: rgba(255,255,255,0.82);
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      display: flex; gap: 4px; background: rgba(255,255,255,0.82);
+      padding: 4px; border-radius: 999px; border: 1px solid var(--border);
     }
     .pill-nav button {
       border: none; background: transparent; color: var(--muted);
@@ -74,6 +66,7 @@
     .pill-nav button.active { background: var(--lavender); color: var(--lavender-ink); }
 
     .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stats-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 10px 12px; box-shadow: 0 6px 18px rgba(95, 82, 74, 0.04);
@@ -142,7 +135,6 @@
       background: var(--sky); color: var(--sky-ink); border-radius: 16px; padding: 10px 13px;
       margin-bottom: 8px; font-size: 0.88rem; font-weight: 600;
     }
-    .event-form { display: grid; grid-template-columns: 112px 1fr auto; gap: 6px; margin-top: 8px; }
 
     .timeline-item { display: grid; grid-template-columns: 58px 1fr; gap: 12px; margin-bottom: 10px; }
     .time-col { padding-top: 12px; text-align: right; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
@@ -197,6 +189,10 @@
       width: 100%; padding: 13px; border: none; border-radius: 15px;
       background: var(--lavender); color: var(--lavender-ink); font-size: 0.98rem; font-weight: 700; cursor: pointer;
     }
+    .btn-sky {
+      width: 100%; padding: 12px; border: none; border-radius: 15px;
+      background: var(--sky); color: var(--sky-ink); font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
 
     .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .chip {
@@ -215,18 +211,27 @@
       border-radius: 10px; padding: 6px 10px; font-size: 0.78rem; font-weight: 650; cursor: pointer;
     }
 
-    .year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .month-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px 10px; text-align: left; cursor: pointer;
+    .month-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-top: 10px; }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+      text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 10px;
     }
-    .month-card.selected { outline: 2px solid var(--lavender-ink); }
-    .month-name { font-weight: 700; font-size: 0.9rem; }
-    .month-bars { display: flex; gap: 3px; margin-top: 8px; font-size: 0.72rem; }
-    .m-dot { flex: 1; text-align: center; border-radius: 6px; padding: 2px 0; font-weight: 700; }
-    .m-g { background: var(--st-green); color: var(--st-green-ink); }
-    .m-o { background: var(--st-orange); color: var(--st-orange-ink); }
-    .m-r { background: var(--st-red); color: var(--st-red-ink); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+    .cal-empty { height: 42px; }
+    .cal-day {
+      position: relative; height: 42px; border-radius: 11px; border: 1px solid transparent;
+      background: var(--st-neutral); color: var(--st-neutral-ink); cursor: pointer;
+      display: flex; align-items: flex-start; justify-content: flex-start; padding: 4px 5px;
+    }
+    .cal-day.is-green { background: var(--st-green); color: var(--st-green-ink); }
+    .cal-day.is-orange { background: var(--st-orange); color: var(--st-orange-ink); }
+    .cal-day.is-red { background: var(--st-red); color: var(--st-red-ink); }
+    .cal-day.selected { outline: 2px solid var(--lavender-ink); outline-offset: 1px; }
+    .cal-num { font-size: 0.68rem; font-weight: 750; line-height: 1; }
+    .cal-ev-dot {
+      position: absolute; right: 5px; bottom: 4px; width: 6px; height: 6px;
+      border-radius: 999px; background: var(--sky-ink);
+    }
 
     .sick-banner {
       background: #fdf2f4; border: 1px solid #f2d3da; color: var(--rose-ink);
@@ -330,16 +335,10 @@
         <div class="mood-row" id="moodRow"></div>
       </div>
 
-      <div class="card">
-        <div class="row-between">
-          <div style="font-weight:700; font-size:0.92rem;">📅 Termine an diesem Tag</div>
-        </div>
-        <div id="dayEventsList" style="margin-top:8px;"></div>
-        <div class="event-form">
-          <input id="evTime" type="time" value="10:00" />
-          <input id="evTitle" type="text" placeholder="Neuer Termin (z. B. Zahnarzt)..." />
-          <button class="btn-edit" onclick="addEvent()">+</button>
-        </div>
+      <!-- Nur anzeigen, wenn an diesem Tag Termine existieren -->
+      <div class="card hidden" id="todayEventsCard">
+        <div style="font-weight:700; font-size:0.92rem; margin-bottom:8px;">📅 Termine heute</div>
+        <div id="dayEventsList"></div>
       </div>
 
       <div id="sickSection" class="hidden">
@@ -360,9 +359,10 @@
       </div>
     </section>
 
-    <!-- 2. ANLEGEN -->
+    <!-- 2. ANLEGEN (Habits + Termine) -->
     <section id="view-create" class="hidden">
       <div class="form-card">
+        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">Neues Habit</div>
         <div class="field">
           <label for="fTitle">Name des Habits</label>
           <input id="fTitle" type="text" placeholder="z. B. Dehnen oder Lesen" />
@@ -410,7 +410,27 @@
         </div>
 
         <button class="btn-soft" onclick="createHabit()">Habit speichern</button>
-        <div id="createToast" class="toast hidden">Gespeichert – erscheint direkt auf deinem Dashboard.</div>
+        <div id="createToast" class="toast hidden">Habit gespeichert.</div>
+      </div>
+
+      <div class="form-card">
+        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">📅 Neuen Termin anlegen</div>
+        <div class="two-col">
+          <div class="field">
+            <label for="evDate">Datum</label>
+            <input id="evDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="evTime">Uhrzeit</label>
+            <input id="evTime" type="time" value="10:00" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="evTitle">Termin-Titel</label>
+          <input id="evTitle" type="text" placeholder="z. B. Zahnarzt oder Kurztrip" />
+        </div>
+        <button class="btn-sky" onclick="addEvent()">Termin speichern</button>
+        <div id="eventToast" class="toast hidden">Termin gespeichert.</div>
       </div>
     </section>
 
@@ -424,7 +444,7 @@
 
       <div class="card" style="margin-top:14px;">
         <div style="font-weight:700; font-size:0.92rem;">Backup & Auto-Speicherung</div>
-        <div class="subtitle" id="backupMeta">Automatisch lokal im Browser gespeichert · Noch kein JSON-Backup exportiert</div>
+        <div class="subtitle" id="backupMeta">Automatisch lokal im Browser gespeichert</div>
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
           <button class="chip active" onclick="exportJSON()">JSON Backup exportieren</button>
           <button class="chip" onclick="document.getElementById('importFile').click()">JSON Import</button>
@@ -433,15 +453,35 @@
       </div>
     </section>
 
-    <!-- 4. JAHRESÜBERSICHT 2027 -->
+    <!-- 4. JAHRESÜBERSICHT 2027 (JEDER TAG + STREAK-ÜBERSICHT) -->
     <section id="view-year" class="hidden">
-      <div class="hero-card">
-        <div style="font-weight:700; font-size:1rem;">2027 Monatsübersicht</div>
-        <div class="subtitle">Tippe auf einen Monat für Details & Termine</div>
-        <div class="year-grid" id="yearGrid" style="margin-top:12px;"></div>
+      <div class="stats-2">
+        <div class="stat-box">
+          <div class="stat-val" id="yearCurrentStreak">0 Tage</div>
+          <div class="stat-lbl">Aktuelle Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="yearBestStreak">0 Tage</div>
+          <div class="stat-lbl">Beste Streak 2027</div>
+        </div>
       </div>
+
+      <div class="hero-card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700; font-size:1rem;" id="monthCalTitle">Januar 2027</div>
+            <div class="subtitle" id="monthSummaryText"></div>
+          </div>
+        </div>
+        <div class="month-tabs" id="monthTabs"></div>
+        <div class="cal-weekdays">
+          <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
       <div class="card" id="monthDetailCard">
-        <div style="font-weight:700; font-size:0.95rem;" id="monthDetailTitle">Januar 2027</div>
+        <div style="font-weight:700; font-size:0.95rem;" id="monthDetailTitle">Termine im Monat</div>
         <div id="monthEventsList" style="margin-top:8px;"></div>
       </div>
     </section>
@@ -494,8 +534,9 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'soft_habits_2027_v4';
+    const STORAGE_KEY = 'soft_habits_2027_v5';
     const START_2027 = '2027-01-01';
+    const END_2027 = '2027-12-31';
     const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
     const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     const MOODS = ['✨ Klar', '🌷 Gut', '☁️ Müde', '🌧️ Schwer', '🤒 Krank'];
@@ -533,12 +574,8 @@
         { id: 's1', title: 'Warmen Tee trinken', emoji: '🍵' },
         { id: 's2', title: 'Viel Schlaf / Ruhe', emoji: '🛌' }
       ],
-      logs: {},
-      sickLogs: {},
-      checkins: {},
-      events: [],
-      pauseCreditsSpent: 0,
-      lastBackupAt: null
+      logs: {}, sickLogs: {}, checkins: {}, events: [],
+      pauseCreditsSpent: 0, lastBackupAt: null
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
@@ -620,14 +657,30 @@
       const earnedPauseDays = Math.floor(greenDaysSince2027 / 7);
       const availablePauseDays = Math.max(0, earnedPauseDays - state.pauseCreditsSpent);
 
-      let streak = 0;
+      let currentStreak = 0;
       let cursor = todayISO;
       if (cursor >= START_2027 && getDayStatus(cursor).code !== 'green') cursor = addDaysISO(cursor, -1);
       while (cursor >= START_2027 && getDayStatus(cursor).code === 'green') {
-        streak++;
+        currentStreak++;
         cursor = addDaysISO(cursor, -1);
       }
-      return { totalCompletedHabits, streak, availablePauseDays };
+
+      // Beste Streak 2027
+      let bestStreak = 0;
+      let run = 0;
+      let dCur = START_2027;
+      const limit = todayISO < END_2027 ? todayISO : END_2027;
+      while (dCur <= limit) {
+        if (getDayStatus(dCur).code === 'green') {
+          run++;
+          if (run > bestStreak) bestStreak = run;
+        } else {
+          run = 0;
+        }
+        dCur = addDaysISO(dCur, 1);
+      }
+
+      return { totalCompletedHabits, currentStreak, bestStreak, availablePauseDays };
     }
 
     function usePauseDay() {
@@ -649,12 +702,17 @@
     }
 
     function addEvent() {
-      const title = document.getElementById('evTitle').value.trim();
+      const date = document.getElementById('evDate').value || selectedDate;
       const time = document.getElementById('evTime').value || '10:00';
+      const title = document.getElementById('evTitle').value.trim();
       if (!title) return;
-      state.events.push({ id: crypto.randomUUID(), date: selectedDate, time, title });
+      state.events.push({ id: crypto.randomUUID(), date, time, title });
       document.getElementById('evTitle').value = '';
-      save(); render();
+      save();
+      const toast = document.getElementById('eventToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1800);
+      render();
     }
     function deleteEvent(id) { state.events = state.events.filter(e => e.id !== id); save(); render(); }
 
@@ -697,7 +755,7 @@
       document.getElementById('fTitle').value = '';
       const toast = document.getElementById('createToast');
       toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 2000);
+      setTimeout(() => toast.classList.add('hidden'), 1800);
       render();
     }
 
@@ -776,7 +834,7 @@
       const todayISO = toISO(new Date());
       const stats = calc2027Stats();
       document.getElementById('statTotal2027').textContent = stats.totalCompletedHabits;
-      document.getElementById('statStreak').textContent = `${stats.streak} Tage`;
+      document.getElementById('statStreak').textContent = `${stats.currentStreak} Tage`;
       document.getElementById('statPause').textContent = stats.availablePauseDays;
 
       const d = parseISO(selectedDate);
@@ -812,10 +870,15 @@
         `<button class="mood-btn ${m === '🤒 Krank' ? 'sick' : ''} ${ci.mood === m && ci.checked ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`
       ).join('');
 
+      // Termine auf dem Dashboard NUR anzeigen, wenn welche vorhanden sind
       const dayEvs = state.events.filter(e => e.date === selectedDate).sort((a,b) => a.time.localeCompare(b.time));
-      document.getElementById('dayEventsList').innerHTML = dayEvs.length
-        ? dayEvs.map(e => `<div class="event-chip"><span>${e.time} · ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`).join('')
-        : '<div class="subtitle">Keine Termine für diesen Tag.</div>';
+      const evCard = document.getElementById('todayEventsCard');
+      evCard.classList.toggle('hidden', dayEvs.length === 0);
+      if (dayEvs.length > 0) {
+        document.getElementById('dayEventsList').innerHTML = dayEvs.map(e =>
+          `<div class="event-chip"><span>${e.time} · ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`
+        ).join('');
+      }
 
       const sickMode = ci.checked && ci.mood === '🤒 Krank';
       document.getElementById('sickSection').classList.toggle('hidden', !sickMode);
@@ -904,30 +967,40 @@
     }
 
     function renderYear() {
-      const grid = document.getElementById('yearGrid');
-      grid.innerHTML = MONTHS.map((mName, mIdx) => {
-        const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
-        let g = 0, o = 0, r = 0;
-        const todayISO = toISO(new Date());
-        for (let day = 1; day <= daysInMonth; day++) {
-          const iso = `2027-${String(mIdx+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-          if (iso > todayISO) continue;
-          const st = getDayStatus(iso).code;
-          if (st === 'green') g++; else if (st === 'orange') o++; else if (st === 'red') r++;
-        }
-        return `<button class="month-card ${selectedMonth === mIdx ? 'selected' : ''}" onclick="selectedMonth=${mIdx}; renderYear();">
-          <div class="month-name">${mName.slice(0,3)}</div>
-          <div class="month-bars">
-            <span class="m-dot m-g">${g}</span>
-            <span class="m-dot m-o">${o}</span>
-            <span class="m-dot m-r">${r}</span>
-          </div>
-        </button>`;
-      }).join('');
+      const stats = calc2027Stats();
+      document.getElementById('yearCurrentStreak').textContent = `${stats.currentStreak} Tage`;
+      document.getElementById('yearBestStreak').textContent = `${stats.bestStreak} Tage`;
+
+      document.getElementById('monthTabs').innerHTML = MONTHS.map((name, idx) =>
+        `<button class="chip ${selectedMonth === idx ? 'active' : ''}" onclick="selectedMonth=${idx}; renderYear();">${name.slice(0,3)}</button>`
+      ).join('');
+
+      const firstDayOffset = (new Date(2027, selectedMonth, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(2027, selectedMonth + 1, 0).getDate();
+      const eventDates = new Set(state.events.map(e => e.date));
+
+      let g = 0, o = 0, r = 0;
+      const cells = [];
+      for (let i = 0; i < firstDayOffset; i++) cells.push('<div class="cal-empty"></div>');
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `2027-${String(selectedMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const st = getDayStatus(iso).code;
+        if (st === 'green') g++; else if (st === 'orange') o++; else if (st === 'red') r++;
+        const hasEv = eventDates.has(iso) ? '<span class="cal-ev-dot"></span>' : '';
+        cells.push(`
+          <button class="cal-day is-${st} ${iso === selectedDate ? 'selected' : ''}" onclick="selectedDate='${iso}'; switchTab('today');">
+            <span class="cal-num">${day}</span>${hasEv}
+          </button>`);
+      }
+
+      document.getElementById('monthCalTitle').textContent = `${MONTHS[selectedMonth]} 2027`;
+      document.getElementById('monthSummaryText').textContent = `Grün: ${g} · Orange: ${o} · Rot: ${r}`;
+      document.getElementById('calGrid').innerHTML = cells.join('');
 
       const prefix = `2027-${String(selectedMonth+1).padStart(2,'0')}-`;
       const evs = state.events.filter(e => e.date.startsWith(prefix)).sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-      document.getElementById('monthDetailTitle').textContent = `${MONTHS[selectedMonth]} 2027 · Termine`;
+      document.getElementById('monthDetailTitle').textContent = `Termine im ${MONTHS[selectedMonth]} 2027`;
       document.getElementById('monthEventsList').innerHTML = evs.length
         ? evs.map(e => `<div class="event-chip"><span>${e.date} · ${e.time} – ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`).join('')
         : '<div class="subtitle">Keine Termine in diesem Monat.</div>';
@@ -935,11 +1008,14 @@
 
     function render() {
       const todayISO = toISO(new Date());
+      const evDateInput = document.getElementById('evDate');
+      if (evDateInput && !evDateInput.value) evDateInput.value = selectedDate >= START_2027 ? selectedDate : START_2027;
+
       const titles = {
         today: ['Heute', selectedDate === todayISO ? 'Dein sanfter Tagesplan' : `Tag: ${selectedDate}`],
-        create: ['Neues Habit', 'Wochentage, Uhrzeit & Pastell-Tag'],
+        create: ['Anlegen', 'Habits & Termine erstellen'],
         all: ['Alle Habits', `${state.habits.length} Habits insgesamt`],
-        year: ['2027 Übersicht', 'Monatskacheln & Termine']
+        year: ['2027 Übersicht', 'Jeder Tag & Streak-Verlauf']
       };
       document.getElementById('pageTitle').textContent = titles[activeTab][0];
       document.getElementById('pageSubtitle').textContent = titles[activeTab][1];
