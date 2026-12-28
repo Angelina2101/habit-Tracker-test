@@ -32,8 +32,8 @@
       --st-orange-ink: #8a4b12;
       --st-red: #fbd4d7;
       --st-red-ink: #8b2d38;
-      --st-neutral: #f0ebe6;
-      --st-neutral-ink: #8a817c;
+      --st-neutral: #ece7e2;
+      --st-neutral-ink: #7f7671;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -149,6 +149,7 @@
       cursor: pointer;
     }
     .mood-btn.active { background: var(--lavender); color: var(--lavender-ink); border-color: transparent; }
+    .mood-btn.sick.active { background: var(--rose); color: var(--rose-ink); }
 
     .btn-checkin {
       border: none;
@@ -170,6 +171,37 @@
       cursor: pointer;
       background: var(--peach);
       color: var(--peach-ink);
+    }
+
+    .sick-banner {
+      background: #fdf2f4;
+      border: 1px solid #f2d3da;
+      color: var(--rose-ink);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .sick-add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sick-add-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #e8cbd2;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+    .sick-add-row button {
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      background: var(--rose);
+      color: var(--rose-ink);
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .status-pill {
@@ -344,11 +376,12 @@
 
     .empty {
       text-align: center;
-      padding: 32px 20px;
+      padding: 28px 20px;
       background: rgba(255,255,255,0.7);
       border-radius: 22px;
       border: 1px dashed #e2d8d0;
       color: var(--muted);
+      margin-bottom: 10px;
     }
 
     .bottom-nav {
@@ -435,7 +468,7 @@
             <div style="font-weight:700; font-size:0.98rem;" id="weekRangeLabel">Aktuelle Woche</div>
             <div class="subtitle" id="dayStatusText">Status wird berechnet…</div>
           </div>
-          <span class="status-pill neutral" id="dayStatusPill">Neutral</span>
+          <span class="status-pill neutral" id="dayStatusPill">Grau</span>
         </div>
         <div class="week-strip" id="weekStrip"></div>
         <div class="progress-track">
@@ -448,18 +481,32 @@
         <div class="row-between">
           <div>
             <div style="font-weight:700; font-size:0.95rem;">Daily Check-in</div>
-            <div class="subtitle" id="checkinHint">Kurz einchecken für deine Tagesfarbe</div>
+            <div class="subtitle" id="checkinHint">Vor dem Check-in bleibt der Tag grau</div>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <button class="btn-pause hidden" id="pauseBtn" onclick="usePauseDay()">Pausentag nutzen</button>
+            <button class="btn-pause hidden" id="pauseBtn" onclick="usePauseDay()">Pausentag</button>
             <button class="btn-checkin" id="checkinBtn" onclick="toggleCheckin()">Einchecken</button>
           </div>
         </div>
         <div class="mood-row" id="moodRow"></div>
       </div>
 
-      <div class="section-label">Tagesplan</div>
-      <div id="todayList"></div>
+      <div id="sickSection" class="hidden">
+        <div class="sick-banner">
+          <div style="font-weight:700;">🤒 Krankheitsmodus aktiv</div>
+          <div style="font-size:0.84rem; margin-top:2px;">Normale Habits sind pausiert. Füge hier sanfte Krankheits-Habits hinzu:</div>
+          <div class="sick-add-row">
+            <input id="sickHabitInput" type="text" placeholder="z. B. Tee trinken, Medikament, Ausruhen..." />
+            <button onclick="addSickHabit()">+ Hinzufügen</button>
+          </div>
+        </div>
+        <div id="sickList"></div>
+      </div>
+
+      <div id="normalSection">
+        <div class="section-label">Tagesplan</div>
+        <div id="todayList"></div>
+      </div>
     </section>
 
     <!-- SEITE 2: HABITS ANLEGEN -->
@@ -527,6 +574,8 @@
     <section id="view-all" class="hidden">
       <div class="filter-row" id="filterRow"></div>
       <div id="allList"></div>
+      <div class="section-label">Krankheits-Habits</div>
+      <div id="sickOverviewList"></div>
       <div style="margin-top:16px; display:flex; gap:8px;">
         <button class="chip" onclick="exportJSON()">JSON Backup exportieren</button>
       </div>
@@ -548,10 +597,10 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'soft_habits_2027_v2';
+    const STORAGE_KEY = 'soft_habits_2027_v3';
     const START_2027 = '2027-01-01';
     const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-    const MOODS = ['✨ Klar', '🌷 Gut', '☁️ Müde', '🌧️ Schwer'];
+    const MOODS = ['✨ Klar', '🌷 Gut', '☁️ Müde', '🌧️ Schwer', '🤒 Krank'];
     const CAT_META = {
       rose: { name: 'Selbstfürsorge', cls: 'cat-rose' },
       sage: { name: 'Gesundheit', cls: 'cat-sage' },
@@ -584,12 +633,20 @@
         { id: '2', title: 'Kurzer Spaziergang', emoji: '🌿', time: '12:30', cat: 'sage', type: 'check', target: 1, weeklyGoal: 5 },
         { id: '3', title: '15 Min Lesen ohne Screen', emoji: '📖', time: '21:30', cat: 'lavender', type: 'check', target: 1, weeklyGoal: 4 }
       ],
+      sickHabits: [
+        { id: 's1', title: 'Warmen Tee trinken', emoji: '🍵' },
+        { id: 's2', title: 'Viel Schlaf / Ruhe', emoji: '🛌' }
+      ],
       logs: {},
-      checkins: {}, // { '2027-01-01': { checked: true, mood: '✨ Klar', paused: false } }
+      sickLogs: {},
+      checkins: {},
       pauseCreditsSpent: 0
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
+    state.sickHabits = state.sickHabits || [];
+    state.logs = state.logs || {};
+    state.sickLogs = state.sickLogs || {};
     state.checkins = state.checkins || {};
     state.pauseCreditsSpent = state.pauseCreditsSpent || 0;
     const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -611,8 +668,36 @@
       setVal(id, selectedDate, getVal(id, selectedDate) + delta);
     }
 
+    function isSickDone(id, dateISO) {
+      return Boolean((state.sickLogs[dateISO] || {})[id]);
+    }
+    function toggleSickHabit(id) {
+      state.sickLogs[selectedDate] = state.sickLogs[selectedDate] || {};
+      state.sickLogs[selectedDate][id] = !state.sickLogs[selectedDate][id];
+      save();
+      render();
+    }
+    function addSickHabit() {
+      const input = document.getElementById('sickHabitInput');
+      const title = input.value.trim();
+      if (!title) return;
+      state.sickHabits.push({ id: crypto.randomUUID(), title, emoji: '🩺' });
+      input.value = '';
+      save();
+      render();
+    }
+    function deleteSickHabit(id) {
+      state.sickHabits = state.sickHabits.filter(h => h.id !== id);
+      save();
+      render();
+    }
+
     function getCheckin(dateISO) {
       return state.checkins[dateISO] || { checked: false, mood: '🌷 Gut', paused: false };
+    }
+    function isSickDay(dateISO) {
+      const ci = getCheckin(dateISO);
+      return ci.checked && ci.mood === '🤒 Krank';
     }
     function toggleCheckin() {
       const cur = getCheckin(selectedDate);
@@ -628,6 +713,7 @@
     }
 
     function getDayStatus(dateISO) {
+      const todayISO = toISO(new Date());
       if (dateISO < START_2027) {
         return { code: 'neutral', label: 'Vor 2027' };
       }
@@ -635,13 +721,32 @@
       if (ci.paused) {
         return { code: 'green', label: 'Pausentag' };
       }
+      // Solange der Tag noch nicht vorbei ist (heute oder Zukunft) und kein Check-in vorliegt: grau
+      if (!ci.checked && dateISO >= todayISO) {
+        return { code: 'neutral', label: 'Offen (grau)' };
+      }
+      // Vergangener Tag ohne Check-in -> rot (außer es wurde trotzdem ein Habit getrackt)
       const habits = state.habits;
-      const doneCount = habits.filter(h => getVal(h.id, dateISO) >= h.target).length;
-      const anyTracked = habits.some(h => getVal(h.id, dateISO) > 0);
-      const allDone = habits.length > 0 && doneCount === habits.length;
+      const anyNormalTracked = habits.some(h => getVal(h.id, dateISO) > 0);
+      if (!ci.checked && dateISO < todayISO) {
+        return anyNormalTracked
+          ? { code: 'orange', label: 'Orange · Kein Check-in' }
+          : { code: 'red', label: 'Rot · Nicht eingecheckt' };
+      }
 
-      if (ci.checked && allDone) return { code: 'green', label: 'Grün · Alles geschafft' };
-      if (!ci.checked && !anyTracked) return { code: 'red', label: 'Rot · Kein Check-in' };
+      // Krankheitsmodus: normale Habits pausiert
+      if (ci.mood === '🤒 Krank') {
+        const sick = state.sickHabits;
+        const sickDone = sick.filter(h => isSickDone(h.id, dateISO)).length;
+        if (!sick.length || sickDone === sick.length) {
+          return { code: 'green', label: 'Grün · Krank-Plan' };
+        }
+        return { code: 'orange', label: 'Orange · Krank-Plan' };
+      }
+
+      const doneCount = habits.filter(h => getVal(h.id, dateISO) >= h.target).length;
+      const allDone = habits.length > 0 && doneCount === habits.length;
+      if (allDone) return { code: 'green', label: 'Grün · Alles geschafft' };
       return { code: 'orange', label: 'Orange · Teilweise' };
     }
 
@@ -663,11 +768,9 @@
         if (getDayStatus(d).code === 'green') greenDaysSince2027++;
       }
 
-      // Alle 7 grünen Tage = 1 Pausentag gutgeschrieben
       const earnedPauseDays = Math.floor(greenDaysSince2027 / 7);
       const availablePauseDays = Math.max(0, earnedPauseDays - state.pauseCreditsSpent);
 
-      // Streak ab heute (bzw. gestern, falls heute noch nicht grün)
       let streak = 0;
       let cursor = todayISO;
       if (cursor >= START_2027 && getDayStatus(cursor).code !== 'green') {
@@ -765,7 +868,6 @@
       document.getElementById('statStreak').textContent = `${stats.streak} Tage`;
       document.getElementById('statPause').textContent = stats.availablePauseDays;
 
-      // Aktuelle Woche (Mo–So)
       const d = parseISO(selectedDate);
       const offset = (d.getDay() + 6) % 7;
       const monday = new Date(d);
@@ -795,11 +897,8 @@
       pill.className = `status-pill ${dayStatus.code}`;
       pill.textContent = dayStatus.label;
       document.getElementById('dayStatusText').textContent =
-        selectedDate < START_2027
-          ? 'Zählung für Gesamt & Streak startet am 01.01.2027'
-          : 'Grün = Check-in + alle Habits · Orange = teilweise · Rot = nichts';
+        'Grau bis zum Check-in · Rot erst nach Tagesende ohne Check-in';
 
-      // Daily Check-in
       const ci = getCheckin(selectedDate);
       const checkBtn = document.getElementById('checkinBtn');
       checkBtn.textContent = ci.checked ? 'Eingecheckt ✓' : 'Einchecken';
@@ -809,11 +908,38 @@
       const canPause = selectedDate >= START_2027 && stats.availablePauseDays > 0 && dayStatus.code !== 'green';
       pauseBtn.classList.toggle('hidden', !canPause);
 
-      document.getElementById('moodRow').innerHTML = MOODS.map(m =>
-        `<button class="mood-btn ${ci.mood === m && ci.checked ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`
-      ).join('');
+      document.getElementById('moodRow').innerHTML = MOODS.map(m => {
+        const active = ci.mood === m && ci.checked;
+        const sickCls = m === '🤒 Krank' ? 'sick' : '';
+        return `<button class="mood-btn ${sickCls} ${active ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`;
+      }).join('');
 
-      // Tagesplan
+      const sickMode = isSickDay(selectedDate);
+      document.getElementById('sickSection').classList.toggle('hidden', !sickMode);
+      document.getElementById('normalSection').classList.toggle('hidden', sickMode);
+
+      if (sickMode) {
+        const sick = state.sickHabits;
+        const sickDone = sick.filter(h => isSickDone(h.id, selectedDate)).length;
+        const pct = sick.length ? Math.round((sickDone / sick.length) * 100) : 100;
+        document.getElementById('progressText').textContent = `${sickDone} von ${sick.length} Krankheits-Habits erledigt`;
+        document.getElementById('progressBar').style.width = `${pct}%`;
+
+        document.getElementById('sickList').innerHTML = sick.length
+          ? sick.map(h => {
+              const done = isSickDone(h.id, selectedDate);
+              return `
+                <div class="card ${done ? 'done' : ''}" style="margin-bottom:10px;">
+                  <div class="row-between">
+                    <div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div>
+                    <button class="check-btn" onclick="toggleSickHabit('${h.id}')">${done ? '✓' : ''}</button>
+                  </div>
+                </div>`;
+            }).join('')
+          : '<div class="empty">Noch keine Krankheits-Habits angelegt.</div>';
+        return;
+      }
+
       const sorted = [...state.habits].sort((a, b) => a.time.localeCompare(b.time));
       const doneCount = sorted.filter(h => getVal(h.id, selectedDate) >= h.target).length;
       const pct = sorted.length ? Math.round((doneCount / sorted.length) * 100) : 0;
@@ -874,32 +1000,42 @@
       const el = document.getElementById('allList');
       if (!items.length) {
         el.innerHTML = '<div class="empty">In dieser Kategorie gibt es noch keine Habits.</div>';
-        return;
+      } else {
+        const todayISO = toISO(new Date());
+        el.innerHTML = items.map(h => {
+          const cat = CAT_META[h.cat] || CAT_META.rose;
+          let count2027 = 0;
+          for (const d of Object.keys(state.logs)) {
+            if (d >= START_2027 && d <= todayISO && getVal(h.id, d) >= h.target) count2027++;
+          }
+          return `
+            <div class="card" style="margin-bottom:10px;">
+              <div class="row-between">
+                <div>
+                  <div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div>
+                  <div class="meta-line">
+                    <span>🕒 ${h.time} Uhr</span>
+                    <span>🏆 2027: ${count2027}×</span>
+                    <span>${h.type === 'count' ? `🔢 Ziel ${h.target}/Tag` : '☑️ Ja/Nein'}</span>
+                  </div>
+                  <span class="tag ${cat.cls}">${cat.name}</span>
+                </div>
+                <button class="btn-del" onclick="deleteHabit('${h.id}')">Löschen</button>
+              </div>
+            </div>`;
+        }).join('');
       }
 
-      const todayISO = toISO(new Date());
-      el.innerHTML = items.map(h => {
-        const cat = CAT_META[h.cat] || CAT_META.rose;
-        let count2027 = 0;
-        for (const d of Object.keys(state.logs)) {
-          if (d >= START_2027 && d <= todayISO && getVal(h.id, d) >= h.target) count2027++;
-        }
-        return `
-          <div class="card" style="margin-bottom:10px;">
-            <div class="row-between">
-              <div>
+      const sickEl = document.getElementById('sickOverviewList');
+      sickEl.innerHTML = state.sickHabits.length
+        ? state.sickHabits.map(h => `
+            <div class="card" style="margin-bottom:8px;">
+              <div class="row-between">
                 <div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div>
-                <div class="meta-line">
-                  <span>🕒 ${h.time} Uhr</span>
-                  <span>🏆 2027: ${count2027}×</span>
-                  <span>${h.type === 'count' ? `🔢 Ziel ${h.target}/Tag` : '☑️ Ja/Nein'}</span>
-                </div>
-                <span class="tag ${cat.cls}">${cat.name}</span>
+                <button class="btn-del" onclick="deleteSickHabit('${h.id}')">Löschen</button>
               </div>
-              <button class="btn-del" onclick="deleteHabit('${h.id}')">Löschen</button>
-            </div>
-          </div>`;
-      }).join('');
+            </div>`).join('')
+        : '<div class="empty">Keine Krankheits-Habits hinterlegt.</div>';
     }
 
     function render() {
