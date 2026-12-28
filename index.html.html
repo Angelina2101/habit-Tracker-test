@@ -25,6 +25,15 @@
       --peach-ink: #7e4926;
       --sky: #dcecf7;
       --sky-ink: #2e5975;
+
+      --st-green: #cfead9;
+      --st-green-ink: #1f5c3b;
+      --st-orange: #fde2c4;
+      --st-orange-ink: #8a4b12;
+      --st-red: #fbd4d7;
+      --st-red-ink: #8b2d38;
+      --st-neutral: #f0ebe6;
+      --st-neutral-ink: #8a817c;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -34,7 +43,7 @@
       background: radial-gradient(circle at top left, #f7e9ee 0%, var(--bg) 42%, #eef4f8 100%);
       color: var(--text);
       min-height: 100dvh;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(94px + env(safe-area-inset-bottom));
     }
 
     .app { max-width: 540px; margin: 0 auto; }
@@ -43,15 +52,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      gap: 10px;
     }
-    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    h1 { margin: 0; font-size: 1.48rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
 
     .pill-nav {
       display: flex;
-      gap: 6px;
-      background: rgba(255,255,255,0.75);
+      gap: 4px;
+      background: rgba(255,255,255,0.8);
       padding: 4px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -71,21 +81,117 @@
       color: var(--lavender-ink);
     }
 
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(95, 82, 74, 0.04);
+    }
+    .stat-val { font-size: 1.15rem; font-weight: 750; }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
     .hero-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 10px 30px rgba(95, 82, 74, 0.06);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .week-day {
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--st-neutral);
+      color: var(--st-neutral-ink);
+      transition: transform 0.12s ease;
+    }
+    .week-day.is-green { background: var(--st-green); color: var(--st-green-ink); }
+    .week-day.is-orange { background: var(--st-orange); color: var(--st-orange-ink); }
+    .week-day.is-red { background: var(--st-red); color: var(--st-red-ink); }
+    .week-day.selected { outline: 2px solid var(--lavender-ink); outline-offset: 1px; }
+    .week-day .wd-name { font-size: 0.72rem; font-weight: 700; }
+    .week-day .wd-num { font-size: 0.78rem; margin-top: 2px; }
+    .week-day .wd-dot { font-size: 0.65rem; margin-top: 2px; font-weight: 700; }
+
+    .checkin-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(95, 82, 74, 0.04);
+    }
+    .mood-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .mood-btn {
+      border: 1px solid var(--border);
+      background: #fcfaf8;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mood-btn.active { background: var(--lavender); color: var(--lavender-ink); border-color: transparent; }
+
+    .btn-checkin {
+      border: none;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: var(--sage);
+      color: var(--sage-ink);
+    }
+    .btn-checkin.done { background: #e9f4ee; color: var(--sage-ink); }
+    .btn-pause {
+      border: 1px solid #e2d8d0;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 650;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: var(--peach);
+      color: var(--peach-ink);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-pill.green { background: var(--st-green); color: var(--st-green-ink); }
+    .status-pill.orange { background: var(--st-orange); color: var(--st-orange-ink); }
+    .status-pill.red { background: var(--st-red); color: var(--st-red-ink); }
+    .status-pill.neutral { background: var(--st-neutral); color: var(--st-neutral-ink); }
+
     .progress-track {
       height: 10px;
       background: #f3ece7;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .progress-fill {
       height: 100%;
@@ -99,13 +205,13 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      margin: 18px 4px 10px;
+      margin: 16px 4px 10px;
       font-weight: 700;
     }
 
     .timeline-item {
       display: grid;
-      grid-template-columns: 62px 1fr;
+      grid-template-columns: 60px 1fr;
       gap: 12px;
       align-items: stretch;
       margin-bottom: 12px;
@@ -134,7 +240,7 @@
       padding: 14px 16px;
       box-shadow: 0 6px 20px rgba(95, 82, 74, 0.04);
     }
-    .card.done { opacity: 0.72; background: #fcfbfa; }
+    .card.done { opacity: 0.76; background: #fcfbfa; }
 
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .habit-title { font-weight: 650; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
@@ -238,7 +344,7 @@
 
     .empty {
       text-align: center;
-      padding: 36px 20px;
+      padding: 32px 20px;
       background: rgba(255,255,255,0.7);
       border-radius: 22px;
       border: 1px dashed #e2d8d0;
@@ -248,7 +354,7 @@
     .bottom-nav {
       position: fixed;
       left: 0; right: 0; bottom: 0;
-      background: rgba(251, 248, 245, 0.92);
+      background: rgba(251, 248, 245, 0.94);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
@@ -308,17 +414,48 @@
 
     <!-- SEITE 1: DASHBOARD -->
     <section id="view-today">
-      <div class="hero-card">
-        <div class="hero-top">
-          <div>
-            <div style="font-weight:700; font-size:1.05rem;" id="progressText">0 von 0 erledigt</div>
-            <div class="subtitle" id="progressHint">Chronologisch nach Uhrzeit sortiert</div>
-          </div>
-          <div style="font-size:1.5rem;">🌷</div>
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotal2027">0</div>
+          <div class="stat-lbl">Gesamt ab 2027</div>
         </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statStreak">0 Tage</div>
+          <div class="stat-lbl">Grüne Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statPause">0</div>
+          <div class="stat-lbl">Pausentage</div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700; font-size:0.98rem;" id="weekRangeLabel">Aktuelle Woche</div>
+            <div class="subtitle" id="dayStatusText">Status wird berechnet…</div>
+          </div>
+          <span class="status-pill neutral" id="dayStatusPill">Neutral</span>
+        </div>
+        <div class="week-strip" id="weekStrip"></div>
         <div class="progress-track">
           <div class="progress-fill" id="progressBar" style="width:0%"></div>
         </div>
+        <div class="subtitle" style="margin-top:8px;" id="progressText">0 von 0 erledigt</div>
+      </div>
+
+      <div class="checkin-box">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">Daily Check-in</div>
+            <div class="subtitle" id="checkinHint">Kurz einchecken für deine Tagesfarbe</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn-pause hidden" id="pauseBtn" onclick="usePauseDay()">Pausentag nutzen</button>
+            <button class="btn-checkin" id="checkinBtn" onclick="toggleCheckin()">Einchecken</button>
+          </div>
+        </div>
+        <div class="mood-row" id="moodRow"></div>
       </div>
 
       <div class="section-label">Tagesplan</div>
@@ -386,7 +523,7 @@
       </div>
     </section>
 
-    <!-- SEITE 3: ALLE HABITS (ÜBERSICHT) -->
+    <!-- SEITE 3: ALLE HABITS -->
     <section id="view-all" class="hidden">
       <div class="filter-row" id="filterRow"></div>
       <div id="allList"></div>
@@ -411,7 +548,10 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'soft_habits_2027_v1';
+    const STORAGE_KEY = 'soft_habits_2027_v2';
+    const START_2027 = '2027-01-01';
+    const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const MOODS = ['✨ Klar', '🌷 Gut', '☁️ Müde', '🌧️ Schwer'];
     const CAT_META = {
       rose: { name: 'Selbstfürsorge', cls: 'cat-rose' },
       sage: { name: 'Gesundheit', cls: 'cat-sage' },
@@ -428,6 +568,11 @@
       const [y, m, d] = s.split('-').map(Number);
       return new Date(y, m - 1, d);
     };
+    const addDaysISO = (iso, delta) => {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + delta);
+      return toISO(d);
+    };
 
     let activeTab = 'today';
     let activeFilter = 'all';
@@ -439,11 +584,117 @@
         { id: '2', title: 'Kurzer Spaziergang', emoji: '🌿', time: '12:30', cat: 'sage', type: 'check', target: 1, weeklyGoal: 5 },
         { id: '3', title: '15 Min Lesen ohne Screen', emoji: '📖', time: '21:30', cat: 'lavender', type: 'check', target: 1, weeklyGoal: 4 }
       ],
-      logs: {}
+      logs: {},
+      checkins: {}, // { '2027-01-01': { checked: true, mood: '✨ Klar', paused: false } }
+      pauseCreditsSpent: 0
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
+    state.checkins = state.checkins || {};
+    state.pauseCreditsSpent = state.pauseCreditsSpent || 0;
     const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function getVal(id, dateISO) {
+      return Number((state.logs[dateISO] || {})[id] || 0);
+    }
+    function setVal(id, dateISO, v) {
+      state.logs[dateISO] = state.logs[dateISO] || {};
+      state.logs[dateISO][id] = Math.max(0, v);
+      save();
+      render();
+    }
+    function toggleCheck(id, target) {
+      const cur = getVal(id, selectedDate);
+      setVal(id, selectedDate, cur >= target ? 0 : target);
+    }
+    function stepCount(id, delta) {
+      setVal(id, selectedDate, getVal(id, selectedDate) + delta);
+    }
+
+    function getCheckin(dateISO) {
+      return state.checkins[dateISO] || { checked: false, mood: '🌷 Gut', paused: false };
+    }
+    function toggleCheckin() {
+      const cur = getCheckin(selectedDate);
+      state.checkins[selectedDate] = { ...cur, checked: !cur.checked };
+      save();
+      render();
+    }
+    function setMood(mood) {
+      const cur = getCheckin(selectedDate);
+      state.checkins[selectedDate] = { ...cur, mood, checked: true };
+      save();
+      render();
+    }
+
+    function getDayStatus(dateISO) {
+      if (dateISO < START_2027) {
+        return { code: 'neutral', label: 'Vor 2027' };
+      }
+      const ci = getCheckin(dateISO);
+      if (ci.paused) {
+        return { code: 'green', label: 'Pausentag' };
+      }
+      const habits = state.habits;
+      const doneCount = habits.filter(h => getVal(h.id, dateISO) >= h.target).length;
+      const anyTracked = habits.some(h => getVal(h.id, dateISO) > 0);
+      const allDone = habits.length > 0 && doneCount === habits.length;
+
+      if (ci.checked && allDone) return { code: 'green', label: 'Grün · Alles geschafft' };
+      if (!ci.checked && !anyTracked) return { code: 'red', label: 'Rot · Kein Check-in' };
+      return { code: 'orange', label: 'Orange · Teilweise' };
+    }
+
+    function calc2027Stats() {
+      const todayISO = toISO(new Date());
+      let totalCompletedHabits = 0;
+      let greenDaysSince2027 = 0;
+
+      const dates = new Set([
+        ...Object.keys(state.logs),
+        ...Object.keys(state.checkins)
+      ]);
+
+      for (const d of dates) {
+        if (d < START_2027 || d > todayISO) continue;
+        for (const h of state.habits) {
+          if (getVal(h.id, d) >= h.target) totalCompletedHabits++;
+        }
+        if (getDayStatus(d).code === 'green') greenDaysSince2027++;
+      }
+
+      // Alle 7 grünen Tage = 1 Pausentag gutgeschrieben
+      const earnedPauseDays = Math.floor(greenDaysSince2027 / 7);
+      const availablePauseDays = Math.max(0, earnedPauseDays - state.pauseCreditsSpent);
+
+      // Streak ab heute (bzw. gestern, falls heute noch nicht grün)
+      let streak = 0;
+      let cursor = todayISO;
+      if (cursor >= START_2027 && getDayStatus(cursor).code !== 'green') {
+        cursor = addDaysISO(cursor, -1);
+      }
+      while (cursor >= START_2027) {
+        if (getDayStatus(cursor).code === 'green') {
+          streak++;
+          cursor = addDaysISO(cursor, -1);
+        } else {
+          break;
+        }
+      }
+
+      return { totalCompletedHabits, streak, availablePauseDays };
+    }
+
+    function usePauseDay() {
+      const stats = calc2027Stats();
+      if (selectedDate < START_2027 || stats.availablePauseDays <= 0) return;
+      const cur = getCheckin(selectedDate);
+      if (cur.paused) return;
+      state.checkins[selectedDate] = { ...cur, paused: true, checked: true };
+      state.pauseCreditsSpent += 1;
+      save();
+      render();
+    }
 
     function switchTab(tab) {
       activeTab = tab;
@@ -452,30 +703,16 @@
         document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       });
       document.getElementById('dayNav').classList.toggle('hidden', tab !== 'today');
-      const titles = {
-        today: ['Heute', selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`],
-        create: ['Neues Habit', 'Leg es mit Uhrzeit & Pastell-Tag an'],
-        all: ['Alle Habits', `${state.habits.length} Habits insgesamt`]
-      };
-      document.getElementById('pageTitle').textContent = titles[tab][0];
-      document.getElementById('pageSubtitle').textContent = titles[tab][1];
       render();
     }
-
     function shiftDay(delta) {
-      const d = parseISO(selectedDate);
-      d.setDate(d.getDate() + delta);
-      selectedDate = toISO(d);
-      document.getElementById('pageSubtitle').textContent =
-        selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`;
-      renderToday();
+      selectedDate = addDaysISO(selectedDate, delta);
+      render();
     }
     function goToday() {
       selectedDate = toISO(new Date());
-      document.getElementById('pageSubtitle').textContent = 'Dein sanfter Tagesplan';
-      renderToday();
+      render();
     }
-
     function toggleTarget() {
       const isCount = document.getElementById('fType').value === 'count';
       const targetEl = document.getElementById('fTarget');
@@ -485,7 +722,6 @@
       if (isCount && Number(targetEl.value) < 2) targetEl.value = 3;
       if (!isCount) targetEl.value = 1;
     }
-
     function createHabit() {
       const title = document.getElementById('fTitle').value.trim();
       if (!title) return;
@@ -498,64 +734,93 @@
 
       state.habits.push({ id: crypto.randomUUID(), title, emoji, time, cat, type, target, weeklyGoal });
       save();
-
       document.getElementById('fTitle').value = '';
       const toast = document.getElementById('createToast');
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 2200);
     }
-
     function deleteHabit(id) {
       state.habits = state.habits.filter(h => h.id !== id);
       save();
       render();
     }
-
-    function getVal(id, dateISO) {
-      return Number((state.logs[dateISO] || {})[id] || 0);
+    function setFilter(k) {
+      activeFilter = k;
+      renderAll();
     }
-    function setVal(id, dateISO, v) {
-      state.logs[dateISO] = state.logs[dateISO] || {};
-      state.logs[dateISO][id] = Math.max(0, v);
-      save();
-      renderToday();
-    }
-    function toggleCheck(h) {
-      const cur = getVal(h.id, selectedDate);
-      setVal(h.id, selectedDate, cur >= h.target ? 0 : h.target);
-    }
-    function stepCount(h, delta) {
-      setVal(h.id, selectedDate, getVal(h.id, selectedDate) + delta);
-    }
-
-    function weekHits(h, refDateISO) {
-      const d = parseISO(refDateISO);
-      const offset = (d.getDay() + 6) % 7;
-      const monday = new Date(d);
-      monday.setDate(d.getDate() - offset);
-      let hits = 0;
-      for (let i = 0; i < 7; i++) {
-        const cur = new Date(monday);
-        cur.setDate(monday.getDate() + i);
-        if (getVal(h.id, toISO(cur)) >= h.target) hits++;
-      }
-      return hits;
-    }
-
-    function currentHHMM() {
-      const now = new Date();
-      return now.toTimeString().slice(0, 5);
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `soft-habits-2027-${toISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function renderToday() {
+      const todayISO = toISO(new Date());
+      const stats = calc2027Stats();
+      document.getElementById('statTotal2027').textContent = stats.totalCompletedHabits;
+      document.getElementById('statStreak').textContent = `${stats.streak} Tage`;
+      document.getElementById('statPause').textContent = stats.availablePauseDays;
+
+      // Aktuelle Woche (Mo–So)
+      const d = parseISO(selectedDate);
+      const offset = (d.getDay() + 6) % 7;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() - offset);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      document.getElementById('weekRangeLabel').textContent =
+        `Woche: ${toISO(monday).slice(5)} – ${toISO(sunday).slice(5)}`;
+
+      document.getElementById('weekStrip').innerHTML = WEEKDAYS.map((name, i) => {
+        const cur = new Date(monday);
+        cur.setDate(monday.getDate() + i);
+        const iso = toISO(cur);
+        const st = getDayStatus(iso);
+        const isSel = iso === selectedDate ? 'selected' : '';
+        const dot = st.code === 'green' ? '●' : st.code === 'orange' ? '◐' : st.code === 'red' ? '○' : '·';
+        return `
+          <div class="week-day is-${st.code} ${isSel}" onclick="selectedDate='${iso}'; render();">
+            <div class="wd-name">${name}${iso === todayISO ? '*' : ''}</div>
+            <div class="wd-num">${cur.getDate()}</div>
+            <div class="wd-dot">${dot}</div>
+          </div>`;
+      }).join('');
+
+      const dayStatus = getDayStatus(selectedDate);
+      const pill = document.getElementById('dayStatusPill');
+      pill.className = `status-pill ${dayStatus.code}`;
+      pill.textContent = dayStatus.label;
+      document.getElementById('dayStatusText').textContent =
+        selectedDate < START_2027
+          ? 'Zählung für Gesamt & Streak startet am 01.01.2027'
+          : 'Grün = Check-in + alle Habits · Orange = teilweise · Rot = nichts';
+
+      // Daily Check-in
+      const ci = getCheckin(selectedDate);
+      const checkBtn = document.getElementById('checkinBtn');
+      checkBtn.textContent = ci.checked ? 'Eingecheckt ✓' : 'Einchecken';
+      checkBtn.classList.toggle('done', ci.checked);
+
+      const pauseBtn = document.getElementById('pauseBtn');
+      const canPause = selectedDate >= START_2027 && stats.availablePauseDays > 0 && dayStatus.code !== 'green';
+      pauseBtn.classList.toggle('hidden', !canPause);
+
+      document.getElementById('moodRow').innerHTML = MOODS.map(m =>
+        `<button class="mood-btn ${ci.mood === m && ci.checked ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`
+      ).join('');
+
+      // Tagesplan
       const sorted = [...state.habits].sort((a, b) => a.time.localeCompare(b.time));
       const doneCount = sorted.filter(h => getVal(h.id, selectedDate) >= h.target).length;
       const pct = sorted.length ? Math.round((doneCount / sorted.length) * 100) : 0;
-
-      document.getElementById('progressText').textContent = `${doneCount} von ${sorted.length} erledigt`;
+      document.getElementById('progressText').textContent = `${doneCount} von ${sorted.length} Habits erledigt`;
       document.getElementById('progressBar').style.width = `${pct}%`;
 
-      const nowHHMM = currentHHMM();
+      const nowHHMM = new Date().toTimeString().slice(0, 5);
       const nextOpen = sorted.find(h => getVal(h.id, selectedDate) < h.target && h.time >= nowHHMM);
       const container = document.getElementById('todayList');
 
@@ -568,14 +833,13 @@
         const val = getVal(h.id, selectedDate);
         const done = val >= h.target;
         const cat = CAT_META[h.cat] || CAT_META.rose;
-        const isNow = nextOpen && nextOpen.id === h.id && selectedDate === toISO(new Date());
-
+        const isNow = nextOpen && nextOpen.id === h.id && selectedDate === todayISO;
         const control = h.type === 'check'
-          ? `<button class="check-btn" onclick="toggleCheck(${JSON.stringify(h).replace(/"/g, '&quot;')})">${done ? '✓' : ''}</button>`
+          ? `<button class="check-btn" onclick="toggleCheck('${h.id}', ${h.target})">${done ? '✓' : ''}</button>`
           : `<div class="stepper">
-               <button onclick="stepCount(${JSON.stringify(h).replace(/"/g, '&quot;')}, -1)">−</button>
+               <button onclick="stepCount('${h.id}', -1)">−</button>
                <span>${val}/${h.target}</span>
-               <button onclick="stepCount(${JSON.stringify(h).replace(/"/g, '&quot;')}, 1)">+</button>
+               <button onclick="stepCount('${h.id}', 1)">+</button>
              </div>`;
 
         return `
@@ -598,10 +862,7 @@
     }
 
     function renderAll() {
-      const filters = [
-        ['all', 'Alle'],
-        ...Object.entries(CAT_META).map(([k, v]) => [k, v.name])
-      ];
+      const filters = [['all', 'Alle'], ...Object.entries(CAT_META).map(([k, v]) => [k, v.name])];
       document.getElementById('filterRow').innerHTML = filters.map(([k, label]) =>
         `<button class="chip ${activeFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${label}</button>`
       ).join('');
@@ -616,9 +877,13 @@
         return;
       }
 
+      const todayISO = toISO(new Date());
       el.innerHTML = items.map(h => {
         const cat = CAT_META[h.cat] || CAT_META.rose;
-        const hits = weekHits(h, toISO(new Date()));
+        let count2027 = 0;
+        for (const d of Object.keys(state.logs)) {
+          if (d >= START_2027 && d <= todayISO && getVal(h.id, d) >= h.target) count2027++;
+        }
         return `
           <div class="card" style="margin-bottom:10px;">
             <div class="row-between">
@@ -626,7 +891,7 @@
                 <div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div>
                 <div class="meta-line">
                   <span>🕒 ${h.time} Uhr</span>
-                  <span>📅 Woche: ${hits}/${h.weeklyGoal}</span>
+                  <span>🏆 2027: ${count2027}×</span>
                   <span>${h.type === 'count' ? `🔢 Ziel ${h.target}/Tag` : '☑️ Ja/Nein'}</span>
                 </div>
                 <span class="tag ${cat.cls}">${cat.name}</span>
@@ -637,28 +902,15 @@
       }).join('');
     }
 
-    function setFilter(k) {
-      activeFilter = k;
-      renderAll();
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `soft-habits-${toISO(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
     function render() {
-      document.getElementById('pageSubtitle').textContent =
-        activeTab === 'today'
-          ? (selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`)
-          : activeTab === 'create'
-            ? 'Leg es mit Uhrzeit & Pastell-Tag an'
-            : `${state.habits.length} Habits insgesamt`;
+      const todayISO = toISO(new Date());
+      const titles = {
+        today: ['Heute', selectedDate === todayISO ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`],
+        create: ['Neues Habit', 'Leg es mit Uhrzeit & Pastell-Tag an'],
+        all: ['Alle Habits', `${state.habits.length} Habits insgesamt`]
+      };
+      document.getElementById('pageTitle').textContent = titles[activeTab][0];
+      document.getElementById('pageSubtitle').textContent = titles[activeTab][1];
       renderToday();
       renderAll();
     }
