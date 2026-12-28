@@ -1,0 +1,17 @@
+{
+  "name": "Angelinas Habits",
+  "short_name": "Angelinas Habits",
+  "description": "Angelinas persönlicher Habit-Tracker mit Daily Check-in, Pausentagen und 2027-Übersicht.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f8fb",
+  "theme_color": "#dcecf7",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
