@@ -448,11 +448,14 @@
     function switchTab(tab) {
       activeTab = tab;
       ['today', 'create', 'all'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       });
       document.getElementById('dayNav').classList.toggle('hidden', tab !== 'today');
       const titles = {
-        today: ['Heute', selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`], create: ['Neues Habit', 'Leg es mit Uhrzeit & Pastell-Tag an'], all: ['Alle Habits', `${state.habits.length} Habits insgesamt`]
+        today: ['Heute', selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`],
+        create: ['Neues Habit', 'Leg es mit Uhrzeit & Pastell-Tag an'],
+        all: ['Alle Habits', `${state.habits.length} Habits insgesamt`]
       };
       document.getElementById('pageTitle').textContent = titles[tab][0];
       document.getElementById('pageSubtitle').textContent = titles[tab][1];
@@ -464,7 +467,93 @@
       d.setDate(d.getDate() + delta);
       selectedDate = toISO(d);
       document.getElementById('pageSubtitle').textContent =
-        selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`; renderToday(); } function goToday() { selectedDate = toISO(new Date()); document.getElementById('pageSubtitle').textContent = 'Dein sanfter Tagesplan'; renderToday(); }  function toggleTarget() { const isCount = document.getElementById('fType').value === 'count'; const targetEl = document.getElementById('fTarget'); const box = document.getElementById('targetBox'); targetEl.disabled = !isCount; box.style.opacity = isCount ? '1' : '0.45'; if (isCount && Number(targetEl.value) < 2) targetEl.value = 3; if (!isCount) targetEl.value = 1; }  function createHabit() { const title = document.getElementById('fTitle').value.trim(); if (!title) return; const emoji = document.getElementById('fEmoji').value.trim() \vert{}\vert{} '✨'; const time = document.getElementById('fTime').value \vert{}\vert{} '09:00'; const cat = document.getElementById('fCat').value; const weeklyGoal = Number(document.getElementById('fGoal').value); const type = document.getElementById('fType').value; const target = type === 'count' ? Math.max(1, Number(document.getElementById('fTarget').value) \vert{}\vert{} 1) : 1;  state.habits.push({ id: crypto.randomUUID(), title, emoji, time, cat, type, target, weeklyGoal }); save();  document.getElementById('fTitle').value = ''; const toast = document.getElementById('createToast'); toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 2200); }  function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id); save(); render(); }  function getVal(id, dateISO) { return Number((state.logs[dateISO] \vert{}\vert{} {})[id] \vert{}\vert{} 0); } function setVal(id, dateISO, v) { state.logs[dateISO] = state.logs[dateISO] \vert{}\vert{} {}; state.logs[dateISO][id] = Math.max(0, v); save(); renderToday(); } function toggleCheck(h) { const cur = getVal(h.id, selectedDate); setVal(h.id, selectedDate, cur >= h.target ? 0 : h.target); } function stepCount(h, delta) { setVal(h.id, selectedDate, getVal(h.id, selectedDate) + delta); }  function weekHits(h, refDateISO) { const d = parseISO(refDateISO); const offset = (d.getDay() + 6) \% 7; const monday = new Date(d); monday.setDate(d.getDate() - offset); let hits = 0; for (let i = 0; i < 7; i++) { const cur = new Date(monday); cur.setDate(monday.getDate() + i); if (getVal(h.id, toISO(cur)) >= h.target) hits++; } return hits; }  function currentHHMM() { const now = new Date(); return now.toTimeString().slice(0, 5); }  function renderToday() { const sorted = [...state.habits].sort((a, b) => a.time.localeCompare(b.time)); const doneCount = sorted.filter(h => getVal(h.id, selectedDate) >= h.target).length; const pct = sorted.length ? Math.round((doneCount / sorted.length) * 100) : 0;  document.getElementById('progressText').textContent = `${doneCount} von ${sorted.length} erledigt`; document.getElementById('progressBar').style.width = `${pct}%`;
+        selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`;
+      renderToday();
+    }
+    function goToday() {
+      selectedDate = toISO(new Date());
+      document.getElementById('pageSubtitle').textContent = 'Dein sanfter Tagesplan';
+      renderToday();
+    }
+
+    function toggleTarget() {
+      const isCount = document.getElementById('fType').value === 'count';
+      const targetEl = document.getElementById('fTarget');
+      const box = document.getElementById('targetBox');
+      targetEl.disabled = !isCount;
+      box.style.opacity = isCount ? '1' : '0.45';
+      if (isCount && Number(targetEl.value) < 2) targetEl.value = 3;
+      if (!isCount) targetEl.value = 1;
+    }
+
+    function createHabit() {
+      const title = document.getElementById('fTitle').value.trim();
+      if (!title) return;
+      const emoji = document.getElementById('fEmoji').value.trim() || '✨';
+      const time = document.getElementById('fTime').value || '09:00';
+      const cat = document.getElementById('fCat').value;
+      const weeklyGoal = Number(document.getElementById('fGoal').value);
+      const type = document.getElementById('fType').value;
+      const target = type === 'count' ? Math.max(1, Number(document.getElementById('fTarget').value) || 1) : 1;
+
+      state.habits.push({ id: crypto.randomUUID(), title, emoji, time, cat, type, target, weeklyGoal });
+      save();
+
+      document.getElementById('fTitle').value = '';
+      const toast = document.getElementById('createToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      save();
+      render();
+    }
+
+    function getVal(id, dateISO) {
+      return Number((state.logs[dateISO] || {})[id] || 0);
+    }
+    function setVal(id, dateISO, v) {
+      state.logs[dateISO] = state.logs[dateISO] || {};
+      state.logs[dateISO][id] = Math.max(0, v);
+      save();
+      renderToday();
+    }
+    function toggleCheck(h) {
+      const cur = getVal(h.id, selectedDate);
+      setVal(h.id, selectedDate, cur >= h.target ? 0 : h.target);
+    }
+    function stepCount(h, delta) {
+      setVal(h.id, selectedDate, getVal(h.id, selectedDate) + delta);
+    }
+
+    function weekHits(h, refDateISO) {
+      const d = parseISO(refDateISO);
+      const offset = (d.getDay() + 6) % 7;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() - offset);
+      let hits = 0;
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(monday);
+        cur.setDate(monday.getDate() + i);
+        if (getVal(h.id, toISO(cur)) >= h.target) hits++;
+      }
+      return hits;
+    }
+
+    function currentHHMM() {
+      const now = new Date();
+      return now.toTimeString().slice(0, 5);
+    }
+
+    function renderToday() {
+      const sorted = [...state.habits].sort((a, b) => a.time.localeCompare(b.time));
+      const doneCount = sorted.filter(h => getVal(h.id, selectedDate) >= h.target).length;
+      const pct = sorted.length ? Math.round((doneCount / sorted.length) * 100) : 0;
+
+      document.getElementById('progressText').textContent = `${doneCount} von ${sorted.length} erledigt`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
 
       const nowHHMM = currentHHMM();
       const nextOpen = sorted.find(h => getVal(h.id, selectedDate) < h.target && h.time >= nowHHMM);
@@ -482,16 +571,99 @@
         const isNow = nextOpen && nextOpen.id === h.id && selectedDate === toISO(new Date());
 
         const control = h.type === 'check'
-          ? `<button class="check-btn" onclick="toggleCheck(${JSON.stringify(h).replace(/"/g, '"')})">${done ? '✓' : ''}</button>`
+          ? `<button class="check-btn" onclick="toggleCheck(${JSON.stringify(h).replace(/"/g, '&quot;')})">${done ? '✓' : ''}</button>`
           : `<div class="stepper">
-               <button onclick="stepCount(${JSON.stringify(h).replace(/"/g, '"')}, -1)">−</button>
+               <button onclick="stepCount(${JSON.stringify(h).replace(/"/g, '&quot;')}, -1)">−</button>
                <span>${val}/${h.target}</span>
-               <button onclick="stepCount(${JSON.stringify(h).replace(/"/g, '"')}, 1)">+</button>
+               <button onclick="stepCount(${JSON.stringify(h).replace(/"/g, '&quot;')}, 1)">+</button>
              </div>`;
 
         return `
           <div class="timeline-item">
             <div class="time-col">
-              <div>${h.time}</div>${isNow ? '<div class="now-tag">Jetzt</div>' : ''}
+              <div>${h.time}</div>
+              ${isNow ? '<div class="now-tag">Jetzt</div>' : ''}
             </div>
             <div class="card ${done ? 'done' : ''}">
+              <div class="row-between">
+                <div>
+                  <div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div>
+                  <span class="tag ${cat.cls}">${cat.name}</span>
+                </div>
+                ${control}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      const filters = [
+        ['all', 'Alle'],
+        ...Object.entries(CAT_META).map(([k, v]) => [k, v.name])
+      ];
+      document.getElementById('filterRow').innerHTML = filters.map(([k, label]) =>
+        `<button class="chip ${activeFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${label}</button>`
+      ).join('');
+
+      const items = state.habits
+        .filter(h => activeFilter === 'all' || h.cat === activeFilter)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      const el = document.getElementById('allList');
+      if (!items.length) {
+        el.innerHTML = '<div class="empty">In dieser Kategorie gibt es noch keine Habits.</div>';
+        return;
+      }
+
+      el.innerHTML = items.map(h => {
+        const cat = CAT_META[h.cat] || CAT_META.rose;
+        const hits = weekHits(h, toISO(new Date()));
+        return `
+          <div class="card" style="margin-bottom:10px;">
+            <div class="row-between">
+              <div>
+                <div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div>
+                <div class="meta-line">
+                  <span>🕒 ${h.time} Uhr</span>
+                  <span>📅 Woche: ${hits}/${h.weeklyGoal}</span>
+                  <span>${h.type === 'count' ? `🔢 Ziel ${h.target}/Tag` : '☑️ Ja/Nein'}</span>
+                </div>
+                <span class="tag ${cat.cls}">${cat.name}</span>
+              </div>
+              <button class="btn-del" onclick="deleteHabit('${h.id}')">Löschen</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function setFilter(k) {
+      activeFilter = k;
+      renderAll();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `soft-habits-${toISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      document.getElementById('pageSubtitle').textContent =
+        activeTab === 'today'
+          ? (selectedDate === toISO(new Date()) ? 'Dein sanfter Tagesplan' : `Ansicht für ${selectedDate}`)
+          : activeTab === 'create'
+            ? 'Leg es mit Uhrzeit & Pastell-Tag an'
+            : `${state.habits.length} Habits insgesamt`;
+      renderToday();
+      renderAll();
+    }
+
+    render();
+  </script>
+</body>
+</html>
