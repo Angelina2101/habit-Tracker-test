@@ -49,22 +49,15 @@
     .app { max-width: 540px; margin: 0 auto; }
 
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 10px;
     }
     h1 { margin: 0; font-size: 1.48rem; font-weight: 700; letter-spacing: -0.02em; }
     .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 
     .pill-nav {
-      display: flex;
-      gap: 4px;
-      background: rgba(255,255,255,0.82);
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      display: flex; gap: 4px; background: rgba(255,255,255,0.82);
+      padding: 4px; border-radius: 999px; border: 1px solid var(--border);
     }
     .pill-nav button {
       border: none; background: transparent; color: var(--muted);
@@ -73,6 +66,7 @@
     .pill-nav button.active { background: var(--lavender); color: var(--lavender-ink); }
 
     .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stats-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 10px 12px; box-shadow: 0 6px 18px rgba(95, 82, 74, 0.04);
@@ -141,7 +135,6 @@
       background: var(--sky); color: var(--sky-ink); border-radius: 16px; padding: 10px 13px;
       margin-bottom: 8px; font-size: 0.88rem; font-weight: 600;
     }
-    .event-form { display: grid; grid-template-columns: 112px 1fr auto; gap: 6px; margin-top: 8px; }
 
     .timeline-item { display: grid; grid-template-columns: 58px 1fr; gap: 12px; margin-bottom: 10px; }
     .time-col { padding-top: 12px; text-align: right; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
@@ -196,6 +189,10 @@
       width: 100%; padding: 13px; border: none; border-radius: 15px;
       background: var(--lavender); color: var(--lavender-ink); font-size: 0.98rem; font-weight: 700; cursor: pointer;
     }
+    .btn-sky {
+      width: 100%; padding: 12px; border: none; border-radius: 15px;
+      background: var(--sky); color: var(--sky-ink); font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
 
     .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .chip {
@@ -214,18 +211,27 @@
       border-radius: 10px; padding: 6px 10px; font-size: 0.78rem; font-weight: 650; cursor: pointer;
     }
 
-    .year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .month-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px 10px; text-align: left; cursor: pointer;
+    .month-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-top: 10px; }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+      text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 10px;
     }
-    .month-card.selected { outline: 2px solid var(--lavender-ink); }
-    .month-name { font-weight: 700; font-size: 0.9rem; }
-    .month-bars { display: flex; gap: 3px; margin-top: 8px; font-size: 0.72rem; }
-    .m-dot { flex: 1; text-align: center; border-radius: 6px; padding: 2px 0; font-weight: 700; }
-    .m-g { background: var(--st-green); color: var(--st-green-ink); }
-    .m-o { background: var(--st-orange); color: var(--st-orange-ink); }
-    .m-r { background: var(--st-red); color: var(--st-red-ink); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+    .cal-empty { height: 42px; }
+    .cal-day {
+      position: relative; height: 42px; border-radius: 11px; border: 1px solid transparent;
+      background: var(--st-neutral); color: var(--st-neutral-ink); cursor: pointer;
+      display: flex; align-items: flex-start; justify-content: flex-start; padding: 4px 5px;
+    }
+    .cal-day.is-green { background: var(--st-green); color: var(--st-green-ink); }
+    .cal-day.is-orange { background: var(--st-orange); color: var(--st-orange-ink); }
+    .cal-day.is-red { background: var(--st-red); color: var(--st-red-ink); }
+    .cal-day.selected { outline: 2px solid var(--lavender-ink); outline-offset: 1px; }
+    .cal-num { font-size: 0.68rem; font-weight: 750; line-height: 1; }
+    .cal-ev-dot {
+      position: absolute; right: 5px; bottom: 4px; width: 6px; height: 6px;
+      border-radius: 999px; background: var(--sky-ink);
+    }
 
     .sick-banner {
       background: #fdf2f4; border: 1px solid #f2d3da; color: var(--rose-ink);
@@ -329,16 +335,10 @@
         <div class="mood-row" id="moodRow"></div>
       </div>
 
-      <div class="card">
-        <div class="row-between">
-          <div style="font-weight:700; font-size:0.92rem;">📅 Termine an diesem Tag</div>
-        </div>
-        <div id="dayEventsList" style="margin-top:8px;"></div>
-        <div class="event-form">
-          <input id="evTime" type="time" value="10:00" />
-          <input id="evTitle" type="text" placeholder="Neuer Termin (z. B. Zahnarzt)..." />
-          <button class="btn-edit" onclick="addEvent()">+</button>
-        </div>
+      <!-- Nur anzeigen, wenn an diesem Tag Termine existieren -->
+      <div class="card hidden" id="todayEventsCard">
+        <div style="font-weight:700; font-size:0.92rem; margin-bottom:8px;">📅 Termine heute</div>
+        <div id="dayEventsList"></div>
       </div>
 
       <div id="sickSection" class="hidden">
@@ -359,9 +359,10 @@
       </div>
     </section>
 
-    <!-- 2. ANLEGEN -->
+    <!-- 2. ANLEGEN (Habits + Termine) -->
     <section id="view-create" class="hidden">
       <div class="form-card">
+        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">Neues Habit</div>
         <div class="field">
           <label for="fTitle">Name des Habits</label>
           <input id="fTitle" type="text" placeholder="z. B. Dehnen oder Lesen" />
@@ -409,7 +410,27 @@
         </div>
 
         <button class="btn-soft" onclick="createHabit()">Habit speichern</button>
-        <div id="createToast" class="toast hidden">Gespeichert – erscheint direkt auf deinem Dashboard.</div>
+        <div id="createToast" class="toast hidden">Habit gespeichert.</div>
+      </div>
+
+      <div class="form-card">
+        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">📅 Neuen Termin anlegen</div>
+        <div class="two-col">
+          <div class="field">
+            <label for="evDate">Datum</label>
+            <input id="evDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="evTime">Uhrzeit</label>
+            <input id="evTime" type="time" value="10:00" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="evTitle">Termin-Titel</label>
+          <input id="evTitle" type="text" placeholder="z. B. Zahnarzt oder Kurztrip" />
+        </div>
+        <button class="btn-sky" onclick="addEvent()">Termin speichern</button>
+        <div id="eventToast" class="toast hidden">Termin gespeichert.</div>
       </div>
     </section>
 
@@ -423,7 +444,7 @@
 
       <div class="card" style="margin-top:14px;">
         <div style="font-weight:700; font-size:0.92rem;">Backup & Auto-Speicherung</div>
-        <div class="subtitle" id="backupMeta">Automatisch lokal im Browser gespeichert · Noch kein JSON-Backup exportiert</div>
+        <div class="subtitle" id="backupMeta">Automatisch lokal im Browser gespeichert</div>
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
           <button class="chip active" onclick="exportJSON()">JSON Backup exportieren</button>
           <button class="chip" onclick="document.getElementById('importFile').click()">JSON Import</button>
@@ -432,15 +453,35 @@
       </div>
     </section>
 
-    <!-- 4. JAHRESÜBERSICHT 2027 -->
+    <!-- 4. JAHRESÜBERSICHT 2027 (JEDER TAG + STREAK-ÜBERSICHT) -->
     <section id="view-year" class="hidden">
-      <div class="hero-card">
-        <div style="font-weight:700; font-size:1rem;">2027 Monatsübersicht</div>
-        <div class="subtitle">Tippe auf einen Monat für Details & Termine</div>
-        <div class="year-grid" id="yearGrid" style="margin-top:12px;"></div>
+      <div class="stats-2">
+        <div class="stat-box">
+          <div class="stat-val" id="yearCurrentStreak">0 Tage</div>
+          <div class="stat-lbl">Aktuelle Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="yearBestStreak">0 Tage</div>
+          <div class="stat-lbl">Beste Streak 2027</div>
+        </div>
       </div>
+
+      <div class="hero-card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700; font-size:1rem;" id="monthCalTitle">Januar 2027</div>
+            <div class="subtitle" id="monthSummaryText"></div>
+          </div>
+        </div>
+        <div class="month-tabs" id="monthTabs"></div>
+        <div class="cal-weekdays">
+          <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
       <div class="card" id="monthDetailCard">
-        <div style="font-weight:700; font-size:0.95rem;" id="monthDetailTitle">Januar 2027</div>
+        <div style="font-weight:700; font-size:0.95rem;" id="monthDetailTitle">Termine im Monat</div>
         <div id="monthEventsList" style="margin-top:8px;"></div>
       </div>
     </section>
@@ -493,8 +534,9 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'soft_habits_2027_v4';
+    const STORAGE_KEY = 'soft_habits_2027_v5';
     const START_2027 = '2027-01-01';
+    const END_2027 = '2027-12-31';
     const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
     const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     const MOODS = ['✨ Klar', '🌷 Gut', '☁️ Müde', '🌧️ Schwer', '🤒 Krank'];
@@ -524,431 +566,4 @@
 
     const defaultData = {
       habits: [
-        { id: '1', title: 'Großes Glas Wasser', emoji: '💧', time: '07:30', days: [0,1,2,3,4,5,6], cat: 'sky', type: 'count', target: 6 },
-        { id: '2', title: 'Kurzer Spaziergang', emoji: '🌿', time: '12:30', days: [0,1,2,3,4,5,6], cat: 'sage', type: 'check', target: 1 },
-        { id: '3', title: '15 Min Lesen', emoji: '📖', time: '21:30', days: [0,1,2,3,4,5,6], cat: 'lavender', type: 'check', target: 1 }
-      ],
-      sickHabits: [
-        { id: 's1', title: 'Warmen Tee trinken', emoji: '🍵' },
-        { id: 's2', title: 'Viel Schlaf / Ruhe', emoji: '🛌' }
-      ],
-      logs: {},
-      sickLogs: {},
-      checkins: {},
-      events: [],
-      pauseCreditsSpent: 0,
-      lastBackupAt: null
-    };
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
-    state.habits = (state.habits || []).map(h => ({ days: [0,1,2,3,4,5,6], ...h }));
-    state.sickHabits = state.sickHabits || [];
-    state.logs = state.logs || {};
-    state.sickLogs = state.sickLogs || {};
-    state.checkins = state.checkins || {};
-    state.events = state.events || [];
-    state.pauseCreditsSpent = state.pauseCreditsSpent || 0;
-    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    function getVal(id, dateISO) { return Number((state.logs[dateISO] || {})[id] || 0); }
-    function setVal(id, dateISO, v) { state.logs[dateISO] = state.logs[dateISO] || {}; state.logs[dateISO][id] = Math.max(0, v); save(); render(); }
-    function toggleCheck(id, target) { const cur = getVal(id, selectedDate); setVal(id, selectedDate, cur >= target ? 0 : target); }
-    function stepCount(id, delta) { setVal(id, selectedDate, getVal(id, selectedDate) + delta); }
-
-    function habitsForDate(dateISO) {
-      const idx = weekdayIndex(dateISO);
-      return state.habits.filter(h => (h.days || [0,1,2,3,4,5,6]).includes(idx));
-    }
-
-    function isSickDone(id, dateISO) { return Boolean((state.sickLogs[dateISO] || {})[id]); }
-    function toggleSickHabit(id) { state.sickLogs[selectedDate] = state.sickLogs[selectedDate] || {}; state.sickLogs[selectedDate][id] = !state.sickLogs[selectedDate][id]; save(); render(); }
-    function addSickHabit() {
-      const input = document.getElementById('sickHabitInput');
-      const title = input.value.trim();
-      if (!title) return;
-      state.sickHabits.push({ id: crypto.randomUUID(), title, emoji: '🩺' });
-      input.value = '';
-      save(); render();
-    }
-    function deleteSickHabit(id) { state.sickHabits = state.sickHabits.filter(h => h.id !== id); save(); render(); }
-
-    function getCheckin(dateISO) { return state.checkins[dateISO] || { checked: false, mood: '🌷 Gut', paused: false }; }
-    function toggleCheckin() { const cur = getCheckin(selectedDate); state.checkins[selectedDate] = { ...cur, checked: !cur.checked }; save(); render(); }
-    function setMood(mood) { const cur = getCheckin(selectedDate); state.checkins[selectedDate] = { ...cur, mood, checked: true }; save(); render(); }
-
-    function getDayStatus(dateISO) {
-      const todayISO = toISO(new Date());
-      if (dateISO < START_2027) return { code: 'neutral', label: 'Vor 2027' };
-      const ci = getCheckin(dateISO);
-      if (ci.paused) return { code: 'green', label: 'Pausentag' };
-      if (!ci.checked && dateISO >= todayISO) return { code: 'neutral', label: 'Offen (grau)' };
-
-      const dayHabits = habitsForDate(dateISO);
-      const anyTracked = dayHabits.some(h => getVal(h.id, dateISO) > 0);
-      if (!ci.checked && dateISO < todayISO) {
-        return anyTracked ? { code: 'orange', label: 'Orange · Kein Check-in' } : { code: 'red', label: 'Rot · Nicht eingecheckt' };
-      }
-
-      if (ci.mood === '🤒 Krank') {
-        const sick = state.sickHabits;
-        const done = sick.filter(h => isSickDone(h.id, dateISO)).length;
-        return (!sick.length || done === sick.length)
-          ? { code: 'green', label: 'Grün · Krank-Plan' }
-          : { code: 'orange', label: 'Orange · Krank-Plan' };
-      }
-
-      const doneCount = dayHabits.filter(h => getVal(h.id, dateISO) >= h.target).length;
-      const allDone = dayHabits.length === 0 || doneCount === dayHabits.length;
-      return allDone ? { code: 'green', label: 'Grün · Alles geschafft' } : { code: 'orange', label: 'Orange · Teilweise' };
-    }
-
-    function calc2027Stats() {
-      const todayISO = toISO(new Date());
-      let totalCompletedHabits = 0;
-      let greenDaysSince2027 = 0;
-      const dates = new Set([...Object.keys(state.logs), ...Object.keys(state.checkins)]);
-
-      for (const d of dates) {
-        if (d < START_2027 || d > todayISO) continue;
-        for (const h of state.habits) {
-          if (getVal(h.id, d) >= h.target) totalCompletedHabits++;
-        }
-        if (getDayStatus(d).code === 'green') greenDaysSince2027++;
-      }
-
-      const earnedPauseDays = Math.floor(greenDaysSince2027 / 7);
-      const availablePauseDays = Math.max(0, earnedPauseDays - state.pauseCreditsSpent);
-
-      let streak = 0;
-      let cursor = todayISO;
-      if (cursor >= START_2027 && getDayStatus(cursor).code !== 'green') cursor = addDaysISO(cursor, -1);
-      while (cursor >= START_2027 && getDayStatus(cursor).code === 'green') {
-        streak++;
-        cursor = addDaysISO(cursor, -1);
-      }
-      return { totalCompletedHabits, streak, availablePauseDays };
-    }
-
-    function usePauseDay() {
-      const stats = calc2027Stats();
-      if (selectedDate < START_2027 || stats.availablePauseDays <= 0) return;
-      if (!confirm('1 Pausentag aus deinem Guthaben für diesen Tag einsetzen?')) return;
-      const cur = getCheckin(selectedDate);
-      state.checkins[selectedDate] = { ...cur, paused: true, checked: true };
-      state.pauseCreditsSpent += 1;
-      save(); render();
-    }
-
-    function undoPauseDay() {
-      const cur = getCheckin(selectedDate);
-      if (!cur.paused) return;
-      state.checkins[selectedDate] = { ...cur, paused: false };
-      state.pauseCreditsSpent = Math.max(0, state.pauseCreditsSpent - 1);
-      save(); render();
-    }
-
-    function addEvent() {
-      const title = document.getElementById('evTitle').value.trim();
-      const time = document.getElementById('evTime').value || '10:00';
-      if (!title) return;
-      state.events.push({ id: crypto.randomUUID(), date: selectedDate, time, title });
-      document.getElementById('evTitle').value = '';
-      save(); render();
-    }
-    function deleteEvent(id) { state.events = state.events.filter(e => e.id !== id); save(); render(); }
-
-    function renderDaysPicker(containerId, arr, onToggleName) {
-      document.getElementById(containerId).innerHTML = WEEKDAYS.map((lbl, idx) =>
-        `<button type="button" class="day-toggle ${arr.includes(idx) ? 'active' : ''}" onclick="${onToggleName}(${idx})">${lbl}</button>`
-      ).join('');
-    }
-    function toggleCreateDay(idx) {
-      createDays = createDays.includes(idx) ? createDays.filter(d => d !== idx) : [...createDays, idx].sort();
-      if (!createDays.length) createDays = [idx];
-      renderDaysPicker('createDaysPicker', createDays, 'toggleCreateDay');
-    }
-    function toggleEditDay(idx) {
-      editDays = editDays.includes(idx) ? editDays.filter(d => d !== idx) : [...editDays, idx].sort();
-      if (!editDays.length) editDays = [idx];
-      renderDaysPicker('editDaysPicker', editDays, 'toggleEditDay');
-    }
-
-    function toggleTarget(typeId, targetId, boxId) {
-      const isCount = document.getElementById(typeId).value === 'count';
-      const el = document.getElementById(targetId);
-      el.disabled = !isCount;
-      document.getElementById(boxId).style.opacity = isCount ? '1' : '0.45';
-      if (isCount && Number(el.value) < 2) el.value = 3;
-      if (!isCount) el.value = 1;
-    }
-
-    function createHabit() {
-      const title = document.getElementById('fTitle').value.trim();
-      if (!title) return;
-      const emoji = document.getElementById('fEmoji').value.trim() || '✨';
-      const time = document.getElementById('fTime').value || '09:00';
-      const cat = document.getElementById('fCat').value;
-      const type = document.getElementById('fType').value;
-      const target = type === 'count' ? Math.max(1, Number(document.getElementById('fTarget').value) || 1) : 1;
-
-      state.habits.push({ id: crypto.randomUUID(), title, emoji, time, days: [...createDays], cat, type, target });
-      save();
-      document.getElementById('fTitle').value = '';
-      const toast = document.getElementById('createToast');
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 2000);
-      render();
-    }
-
-    function openEditModal(id) {
-      const h = state.habits.find(x => x.id === id);
-      if (!h) return;
-      editingId = id;
-      editDays = [...(h.days || [0,1,2,3,4,5,6])];
-      document.getElementById('eTitle').value = h.title;
-      document.getElementById('eEmoji').value = h.emoji;
-      document.getElementById('eTime').value = h.time;
-      document.getElementById('eCat').value = h.cat;
-      document.getElementById('eType').value = h.type;
-      document.getElementById('eTarget').value = h.target;
-      toggleTarget('eType', 'eTarget', 'eTargetBox');
-      renderDaysPicker('editDaysPicker', editDays, 'toggleEditDay');
-      document.getElementById('editModal').classList.remove('hidden');
-    }
-    function closeEditModal() { document.getElementById('editModal').classList.add('hidden'); editingId = null; }
-    function saveEditHabit() {
-      const h = state.habits.find(x => x.id === editingId);
-      if (!h) return;
-      h.title = document.getElementById('eTitle').value.trim() || h.title;
-      h.emoji = document.getElementById('eEmoji').value.trim() || h.emoji;
-      h.time = document.getElementById('eTime').value || h.time;
-      h.cat = document.getElementById('eCat').value;
-      h.type = document.getElementById('eType').value;
-      h.target = h.type === 'count' ? Math.max(1, Number(document.getElementById('eTarget').value) || 1) : 1;
-      h.days = [...editDays];
-      save(); closeEditModal(); render();
-    }
-    function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id); save(); render(); }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      ['today', 'create', 'all', 'year'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
-      });
-      document.getElementById('dayNav').classList.toggle('hidden', tab !== 'today');
-      render();
-    }
-    function shiftDay(delta) { selectedDate = addDaysISO(selectedDate, delta); render(); }
-    function goToday() { selectedDate = toISO(new Date()); render(); }
-    function setFilter(k) { activeFilter = k; renderAll(); }
-
-    function exportJSON() {
-      state.lastBackupAt = toISO(new Date());
-      save();
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `soft-habits-2027-${toISO(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      renderAll();
-    }
-    function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.habits)) {
-            state = { ...defaultData, ...parsed };
-            save(); render();
-          }
-        } catch { alert('Ungültige JSON-Datei.'); }
-      };
-      reader.readAsText(file);
-    }
-
-    function renderToday() {
-      const todayISO = toISO(new Date());
-      const stats = calc2027Stats();
-      document.getElementById('statTotal2027').textContent = stats.totalCompletedHabits;
-      document.getElementById('statStreak').textContent = `${stats.streak} Tage`;
-      document.getElementById('statPause').textContent = stats.availablePauseDays;
-
-      const d = parseISO(selectedDate);
-      const offset = (d.getDay() + 6) % 7;
-      const monday = new Date(d); monday.setDate(d.getDate() - offset);
-      const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
-      document.getElementById('weekRangeLabel').textContent = `Woche: ${toISO(monday).slice(5)} – ${toISO(sunday).slice(5)}`;
-
-      document.getElementById('weekStrip').innerHTML = WEEKDAYS.map((name, i) => {
-        const cur = new Date(monday); cur.setDate(monday.getDate() + i);
-        const iso = toISO(cur);
-        const st = getDayStatus(iso);
-        const dot = st.code === 'green' ? '●' : st.code === 'orange' ? '◐' : st.code === 'red' ? '○' : '·';
-        return `<div class="week-day is-${st.code} ${iso === selectedDate ? 'selected' : ''}" onclick="selectedDate='${iso}'; render();">
-          <div class="wd-name">${name}${iso === todayISO ? '*' : ''}</div>
-          <div class="wd-num">${cur.getDate()}</div>
-          <div class="wd-dot">${dot}</div>
-        </div>`;
-      }).join('');
-
-      const st = getDayStatus(selectedDate);
-      const pill = document.getElementById('dayStatusPill');
-      pill.className = `status-pill ${st.code}`;
-      pill.textContent = st.label;
-      document.getElementById('dayStatusText').textContent = 'Grau bis zum Check-in · Rot erst nach Tagesende';
-
-      const ci = getCheckin(selectedDate);
-      document.getElementById('checkinBtn').textContent = ci.checked ? 'Eingecheckt ✓' : 'Einchecken';
-      document.getElementById('pauseBtn').classList.toggle('hidden', !(selectedDate >= START_2027 && stats.availablePauseDays > 0 && st.code !== 'green'));
-      document.getElementById('undoPauseBtn').classList.toggle('hidden', !ci.paused);
-
-      document.getElementById('moodRow').innerHTML = MOODS.map(m =>
-        `<button class="mood-btn ${m === '🤒 Krank' ? 'sick' : ''} ${ci.mood === m && ci.checked ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`
-      ).join('');
-
-      const dayEvs = state.events.filter(e => e.date === selectedDate).sort((a,b) => a.time.localeCompare(b.time));
-      document.getElementById('dayEventsList').innerHTML = dayEvs.length
-        ? dayEvs.map(e => `<div class="event-chip"><span>${e.time} · ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`).join('')
-        : '<div class="subtitle">Keine Termine für diesen Tag.</div>';
-
-      const sickMode = ci.checked && ci.mood === '🤒 Krank';
-      document.getElementById('sickSection').classList.toggle('hidden', !sickMode);
-      document.getElementById('normalSection').classList.toggle('hidden', sickMode);
-
-      if (sickMode) {
-        const sick = state.sickHabits;
-        const done = sick.filter(h => isSickDone(h.id, selectedDate)).length;
-        document.getElementById('progressText').textContent = `${done} von ${sick.length} Krankheits-Habits erledigt`;
-        document.getElementById('progressBar').style.width = `${sick.length ? Math.round((done/sick.length)*100) : 100}%`;
-        document.getElementById('sickList').innerHTML = sick.map(h => {
-          const isD = isSickDone(h.id, selectedDate);
-          return `<div class="card ${isD ? 'done' : ''}"><div class="row-between">
-            <div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div>
-            <button class="check-btn" onclick="toggleSickHabit('${h.id}')">${isD ? '✓' : ''}</button>
-          </div></div>`;
-        }).join('');
-        return;
-      }
-
-      const sorted = habitsForDate(selectedDate).sort((a, b) => a.time.localeCompare(b.time));
-      const doneCount = sorted.filter(h => getVal(h.id, selectedDate) >= h.target).length;
-      document.getElementById('progressText').textContent = `${doneCount} von ${sorted.length} Habits erledigt`;
-      document.getElementById('progressBar').style.width = `${sorted.length ? Math.round((doneCount/sorted.length)*100) : 0}%`;
-
-      const nowHHMM = new Date().toTimeString().slice(0, 5);
-      const nextOpen = sorted.find(h => getVal(h.id, selectedDate) < h.target && h.time >= nowHHMM);
-      const el = document.getElementById('todayList');
-      if (!sorted.length) {
-        el.innerHTML = '<div class="empty">Für diesen Wochentag sind keine Habits geplant.</div>';
-        return;
-      }
-      el.innerHTML = sorted.map(h => {
-        const val = getVal(h.id, selectedDate);
-        const done = val >= h.target;
-        const cat = CAT_META[h.cat] || CAT_META.rose;
-        const isNow = nextOpen && nextOpen.id === h.id && selectedDate === todayISO;
-        const control = h.type === 'check'
-          ? `<button class="check-btn" onclick="toggleCheck('${h.id}', ${h.target})">${done ? '✓' : ''}</button>`
-          : `<div class="stepper"><button onclick="stepCount('${h.id}', -1)">−</button><span>${val}/${h.target}</span><button onclick="stepCount('${h.id}', 1)">+</button></div>`;
-        return `<div class="timeline-item">
-          <div class="time-col"><div>${h.time}</div>${isNow ? '<div class="now-tag">Jetzt</div>' : ''}</div>
-          <div class="card ${done ? 'done' : ''}"><div class="row-between">
-            <div><div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div><span class="tag ${cat.cls}">${cat.name}</span></div>
-            ${control}
-          </div></div>
-        </div>`;
-      }).join('');
-    }
-
-    function renderAll() {
-      const filters = [['all', 'Alle'], ...Object.entries(CAT_META).map(([k, v]) => [k, v.name])];
-      document.getElementById('filterRow').innerHTML = filters.map(([k, lbl]) =>
-        `<button class="chip ${activeFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${lbl}</button>`
-      ).join('');
-
-      const items = state.habits.filter(h => activeFilter === 'all' || h.cat === activeFilter).sort((a,b) => a.time.localeCompare(b.time));
-      const todayISO = toISO(new Date());
-      document.getElementById('allList').innerHTML = items.length ? items.map(h => {
-        const cat = CAT_META[h.cat] || CAT_META.rose;
-        const daysTxt = (h.days || [0,1,2,3,4,5,6]).map(i => WEEKDAYS[i]).join(', ');
-        let count2027 = 0;
-        for (const d of Object.keys(state.logs)) {
-          if (d >= START_2027 && d <= todayISO && getVal(h.id, d) >= h.target) count2027++;
-        }
-        return `<div class="card"><div class="row-between" style="align-items:flex-start;">
-          <div>
-            <div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div>
-            <div class="meta-line"><span>🕒 ${h.time}</span><span>📆 ${daysTxt}</span><span>🏆 2027: ${count2027}×</span></div>
-            <span class="tag ${cat.cls}">${cat.name}</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-edit" onclick="openEditModal('${h.id}')">Bearbeiten</button>
-            <button class="btn-del" onclick="deleteHabit('${h.id}')">✕</button>
-          </div>
-        </div></div>`;
-      }).join('') : '<div class="empty">Keine Habits in dieser Kategorie.</div>';
-
-      document.getElementById('sickOverviewList').innerHTML = state.sickHabits.length
-        ? state.sickHabits.map(h => `<div class="card"><div class="row-between"><div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div><button class="btn-del" onclick="deleteSickHabit('${h.id}')">✕</button></div></div>`).join('')
-        : '<div class="empty">Keine Krankheits-Habits hinterlegt.</div>';
-
-      document.getElementById('backupMeta').textContent = state.lastBackupAt
-        ? `Automatisch lokal gespeichert · Letztes JSON-Backup: ${state.lastBackupAt}`
-        : 'Automatisch lokal gespeichert · Noch kein JSON-Backup exportiert';
-    }
-
-    function renderYear() {
-      const grid = document.getElementById('yearGrid');
-      grid.innerHTML = MONTHS.map((mName, mIdx) => {
-        const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
-        let g = 0, o = 0, r = 0;
-        const todayISO = toISO(new Date());
-        for (let day = 1; day <= daysInMonth; day++) {
-          const iso = `2027-${String(mIdx+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-          if (iso > todayISO) continue;
-          const st = getDayStatus(iso).code;
-          if (st === 'green') g++; else if (st === 'orange') o++; else if (st === 'red') r++;
-        }
-        return `<button class="month-card ${selectedMonth === mIdx ? 'selected' : ''}" onclick="selectedMonth=${mIdx}; renderYear();">
-          <div class="month-name">${mName.slice(0,3)}</div>
-          <div class="month-bars">
-            <span class="m-dot m-g">${g}</span>
-            <span class="m-dot m-o">${o}</span>
-            <span class="m-dot m-r">${r}</span>
-          </div>
-        </button>`;
-      }).join('');
-
-      const prefix = `2027-${String(selectedMonth+1).padStart(2,'0')}-`;
-      const evs = state.events.filter(e => e.date.startsWith(prefix)).sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-      document.getElementById('monthDetailTitle').textContent = `${MONTHS[selectedMonth]} 2027 · Termine`;
-      document.getElementById('monthEventsList').innerHTML = evs.length
-        ? evs.map(e => `<div class="event-chip"><span>${e.date} · ${e.time} – ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`).join('')
-        : '<div class="subtitle">Keine Termine in diesem Monat.</div>';
-    }
-
-    function render() {
-      const todayISO = toISO(new Date());
-      const titles = {
-        today: ['Heute', selectedDate === todayISO ? 'Dein sanfter Tagesplan' : `Tag: ${selectedDate}`],
-        create: ['Neues Habit', 'Wochentage, Uhrzeit & Pastell-Tag'],
-        all: ['Alle Habits', `${state.habits.length} Habits insgesamt`],
-        year: ['2027 Übersicht', 'Monatskacheln & Termine']
-      };
-      document.getElementById('pageTitle').textContent = titles[activeTab][0];
-      document.getElementById('pageSubtitle').textContent = titles[activeTab][1];
-      renderDaysPicker('createDaysPicker', createDays, 'toggleCreateDay');
-      renderToday();
-      renderAll();
-      renderYear();
-    }
-
-    render();
-  </script>
-</body>
-</html>
+        { id: '1', title: 'Großes Glas
