@@ -47,7 +47,7 @@
       background: radial-gradient(circle at top left, #dcecf7 0%, var(--bg) 48%, #eef4fa 100%);
       color: var(--text);
       min-height: 100dvh;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(98px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 14px calc(98px + env(safe-area-inset-bottom));
     }
 
     .app { max-width: 540px; margin: 0 auto; }
@@ -79,13 +79,8 @@
     .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
     .backup-banner {
-      background: #eaf3fb;
-      border: 1px solid #cce0f2;
-      color: var(--sky-ink);
-      border-radius: 18px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      font-size: 0.84rem;
+      background: #eaf3fb; border: 1px solid #cce0f2; color: var(--sky-ink);
+      border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.84rem;
     }
 
     .hero-card, .checkin-box, .form-card, .card {
@@ -157,7 +152,7 @@
       border-radius: 999px; background: var(--peach); color: var(--peach-ink);
     }
 
-    .card.done { opacity: 0.76; background: #fbfcfd; }
+    .card.done { opacity: 0.74; background: #fbfcfd; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .habit-title { font-weight: 650; font-size: 0.98rem; display: flex; align-items: center; gap: 8px; }
     .card.done .habit-title span.label { text-decoration: line-through; color: var(--muted); }
@@ -206,6 +201,10 @@
     .btn-sky {
       width: 100%; padding: 12px; border: none; border-radius: 15px;
       background: var(--sky); color: var(--sky-ink); font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-sage {
+      width: 100%; padding: 12px; border: none; border-radius: 15px;
+      background: var(--sage); color: var(--sage-ink); font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
 
     .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
@@ -274,12 +273,12 @@
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: rgba(244, 248, 251, 0.95); backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border); padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border); padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
     }
-    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
     .nav-btn {
-      border: none; background: transparent; color: var(--muted); border-radius: 15px;
-      padding: 7px 4px; font-size: 0.74rem; font-weight: 650; display: flex; flex-direction: column;
+      border: none; background: transparent; color: var(--muted); border-radius: 14px;
+      padding: 7px 2px; font-size: 0.7rem; font-weight: 650; display: flex; flex-direction: column;
       align-items: center; gap: 2px; cursor: pointer;
     }
     .nav-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 4px 14px rgba(58, 84, 107, 0.08); }
@@ -436,6 +435,29 @@
       </div>
 
       <div class="form-card">
+        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">✅ Neues To-do anlegen</div>
+        <div class="field">
+          <label for="todoTitle">To-do (kleiner Punkt für deine Liste)</label>
+          <input id="todoTitle" type="text" placeholder="z. B. Balkonpflanzen umtopfen" />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="todoGroup">Liste / Jahr</label>
+            <select id="todoGroup">
+              <option value="2027">2027 Liste</option>
+              <option value="2026">2026 Archiv</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="todoEmoji">Emoji</label>
+            <input id="todoEmoji" type="text" value="✨" maxlength="4" />
+          </div>
+        </div>
+        <button class="btn-sage" onclick="addTodo()">To-do speichern</button>
+        <div id="todoToast" class="toast hidden">To-do gespeichert.</div>
+      </div>
+
+      <div class="form-card">
         <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">📅 Neuen Termin anlegen</div>
         <div class="two-col">
           <div class="field">
@@ -456,7 +478,43 @@
       </div>
     </section>
 
-    <!-- 3. ALLE HABITS -->
+    <!-- 3. TO-DOS -->
+    <section id="view-todos" class="hidden">
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-val" id="todoTotal">0</div>
+          <div class="stat-lbl">Insgesamt</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="todoOpen">0</div>
+          <div class="stat-lbl">Noch offen</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="todoDone">0</div>
+          <div class="stat-lbl">Erledigt</div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="row-between">
+          <div class="filter-row" style="margin-bottom:0;">
+            <button class="chip active" id="todoFilter-all" onclick="setTodoFilter('all')">Alle</button>
+            <button class="chip" id="todoFilter-2027" onclick="setTodoFilter('2027')">2027</button>
+            <button class="chip" id="todoFilter-2026" onclick="setTodoFilter('2026')">2026</button>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="todoProgressBar" style="width:0%"></div></div>
+        <div class="subtitle" style="margin-top:8px;" id="todoProgressText">0 % geschafft</div>
+      </div>
+
+      <div class="section-label">Offen</div>
+      <div id="todoOpenList"></div>
+
+      <div class="section-label">Erledigt</div>
+      <div id="todoDoneList"></div>
+    </section>
+
+    <!-- 4. ALLE HABITS -->
     <section id="view-all" class="hidden">
       <div class="filter-row" id="filterRow"></div>
       <div id="allList"></div>
@@ -475,7 +533,7 @@
       </div>
     </section>
 
-    <!-- 4. JAHRESÜBERSICHT 2027 -->
+    <!-- 5. JAHRESÜBERSICHT 2027 -->
     <section id="view-year" class="hidden">
       <div class="stats-2">
         <div class="stat-box">
@@ -550,13 +608,14 @@
     <div class="bottom-nav-inner">
       <button class="nav-btn active" id="nav-today" onclick="switchTab('today')"><span>☁️</span><span>Heute</span></button>
       <button class="nav-btn" id="nav-create" onclick="switchTab('create')"><span>🫧</span><span>Anlegen</span></button>
+      <button class="nav-btn" id="nav-todos" onclick="switchTab('todos')"><span>✅</span><span>To-dos</span></button>
       <button class="nav-btn" id="nav-all" onclick="switchTab('all')"><span>🌸</span><span>Habits</span></button>
       <button class="nav-btn" id="nav-year" onclick="switchTab('year')"><span>🗓️</span><span>2027</span></button>
     </div>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'angelinas_habits_2027_v6';
+    const STORAGE_KEY = 'angelinas_habits_2027_v7';
     const START_2027 = '2027-01-01';
     const END_2027 = '2027-12-31';
     const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -580,6 +639,7 @@
 
     let activeTab = 'today';
     let activeFilter = 'all';
+    let todoFilter = 'all';
     let selectedDate = toISO(new Date());
     let selectedMonth = 0;
     let createDays = [0,1,2,3,4,5,6];
@@ -596,6 +656,9 @@
         { id: 's1', title: 'Warmen Tee trinken', emoji: '🍵' },
         { id: 's2', title: 'Viel Schlaf / Ruhe', emoji: '🛌' }
       ],
+      todos: [
+        { id: 't1', title: '100-To-do-Liste für 2027 anlegen', emoji: '📝', group: '2027', done: false }
+      ],
       logs: {}, sickLogs: {}, checkins: {}, events: [],
       pauseCreditsSpent: 0, lastBackupAt: null, backupSnoozeUntil: null
     };
@@ -603,6 +666,7 @@
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
     state.habits = (state.habits || []).map(h => ({ days: [0,1,2,3,4,5,6], ...h }));
     state.sickHabits = state.sickHabits || [];
+    state.todos = state.todos || [];
     state.logs = state.logs || {};
     state.sickLogs = state.sickLogs || {};
     state.checkins = state.checkins || {};
@@ -618,6 +682,37 @@
     function habitsForDate(dateISO) {
       const idx = weekdayIndex(dateISO);
       return state.habits.filter(h => (h.days || [0,1,2,3,4,5,6]).includes(idx));
+    }
+
+    function addTodo() {
+      const title = document.getElementById('todoTitle').value.trim();
+      if (!title) return;
+      const group = document.getElementById('todoGroup').value || '2027';
+      const emoji = document.getElementById('todoEmoji').value.trim() || '✨';
+      state.todos.unshift({ id: crypto.randomUUID(), title, emoji, group, done: false });
+      document.getElementById('todoTitle').value = '';
+      save();
+      const toast = document.getElementById('todoToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1800);
+      renderTodos();
+    }
+    function toggleTodo(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      save();
+      renderTodos();
+    }
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(x => x.id !== id);
+      save();
+      renderTodos();
+    }
+    function setTodoFilter(f) {
+      todoFilter = f;
+      ['all','2027','2026'].forEach(k => document.getElementById(`todoFilter-${k}`).classList.toggle('active', k === f));
+      renderTodos();
     }
 
     function isSickDone(id, dateISO) { return Boolean((state.sickLogs[dateISO] || {})[id]); }
@@ -687,17 +782,11 @@
         cursor = addDaysISO(cursor, -1);
       }
 
-      let bestStreak = 0;
-      let run = 0;
-      let dCur = START_2027;
+      let bestStreak = 0, run = 0, dCur = START_2027;
       const limit = todayISO < END_2027 ? todayISO : END_2027;
       while (dCur <= limit) {
-        if (getDayStatus(dCur).code === 'green') {
-          run++;
-          if (run > bestStreak) bestStreak = run;
-        } else {
-          run = 0;
-        }
+        if (getDayStatus(dCur).code === 'green') { run++; if (run > bestStreak) bestStreak = run; }
+        else run = 0;
         dCur = addDaysISO(dCur, 1);
       }
 
@@ -713,7 +802,6 @@
       state.pauseCreditsSpent += 1;
       save(); render();
     }
-
     function undoPauseDay() {
       const cur = getCheckin(selectedDate);
       if (!cur.paused) return;
@@ -812,7 +900,7 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ['today', 'create', 'all', 'year'].forEach(t => {
+      ['today', 'create', 'todos', 'all', 'year'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       });
@@ -823,35 +911,21 @@
     function goToday() { selectedDate = toISO(new Date()); render(); }
     function setFilter(k) { activeFilter = k; renderAll(); }
 
-    function snoozeBackupReminder() {
-      state.backupSnoozeUntil = addDaysISO(toISO(new Date()), 7);
-      save();
-      renderToday();
-    }
-
+    function snoozeBackupReminder() { state.backupSnoozeUntil = addDaysISO(toISO(new Date()), 7); save(); renderToday(); }
     function updateBackupBanner() {
       const banner = document.getElementById('backupBanner');
       if (!banner) return;
       const todayISO = toISO(new Date());
-      if (state.backupSnoozeUntil && todayISO < state.backupSnoozeUntil) {
-        banner.classList.add('hidden');
-        return;
-      }
-      const hasData = state.habits.length > 0 || Object.keys(state.logs).length > 0;
+      if (state.backupSnoozeUntil && todayISO < state.backupSnoozeUntil) { banner.classList.add('hidden'); return; }
+      const hasData = state.habits.length > 0 || Object.keys(state.logs).length > 0 || state.todos.length > 0;
       if (!hasData) { banner.classList.add('hidden'); return; }
-
-      const daysSince = state.lastBackupAt
-        ? Math.floor((parseISO(todayISO) - parseISO(state.lastBackupAt)) / 86400000)
-        : null;
-
+      const daysSince = state.lastBackupAt ? Math.floor((parseISO(todayISO) - parseISO(state.lastBackupAt)) / 86400000) : null;
       if (daysSince === null || daysSince >= 14) {
         document.getElementById('backupBannerText').textContent = daysSince === null
           ? 'Du hast noch kein JSON-Backup exportiert. Ein Klick reicht für volle Sicherheit.'
           : `Dein letztes Backup ist ${daysSince} Tage her.`;
         banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
+      } else banner.classList.add('hidden');
     }
 
     function exportJSON() {
@@ -874,13 +948,47 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.habits)) {
-            state = { ...defaultData, ...parsed };
-            save(); render();
-          }
+          if (Array.isArray(parsed.habits)) { state = { ...defaultData, ...parsed }; save(); render(); }
         } catch { alert('Ungültige JSON-Datei.'); }
       };
       reader.readAsText(file);
+    }
+
+    function renderTodos() {
+      const items = state.todos.filter(t => todoFilter === 'all' || (t.group || '2027') === todoFilter);
+      const openItems = items.filter(t => !t.done);
+      const doneItems = items.filter(t => t.done);
+      const total = items.length;
+      const done = doneItems.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('todoTotal').textContent = total;
+      document.getElementById('todoOpen').textContent = openItems.length;
+      document.getElementById('todoDone').textContent = done;
+      document.getElementById('todoProgressBar').style.width = `${pct}%`;
+      document.getElementById('todoProgressText').textContent = `${done} von ${total} erledigt (${pct} %)`;
+
+      const renderCard = (t) => `
+        <div class="card ${t.done ? 'done' : ''}">
+          <div class="row-between">
+            <div>
+              <div class="habit-title"><span>${t.emoji || '✨'}</span><span class="label">${t.title}</span></div>
+              <span class="tag cat-sky">${t.group || '2027'}</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="check-btn" onclick="toggleTodo('${t.id}')">${t.done ? '✓' : ''}</button>
+              <button class="btn-del" onclick="deleteTodo('${t.id}')">✕</button>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById('todoOpenList').innerHTML = openItems.length
+        ? openItems.map(renderCard).join('')
+        : '<div class="empty">Keine offenen To-dos – leg neue unter „Anlegen“ an.</div>';
+
+      document.getElementById('todoDoneList').innerHTML = doneItems.length
+        ? doneItems.map(renderCard).join('')
+        : '<div class="empty">Noch keine erledigten To-dos.</div>';
     }
 
     function renderToday() {
@@ -1069,7 +1177,8 @@
 
       const titles = {
         today: ['Heute', selectedDate === todayISO ? 'Angelinas sanfter Tagesplan' : `Tag: ${selectedDate}`],
-        create: ['Anlegen', 'Habits & Termine erstellen'],
+        create: ['Anlegen', 'Habits, To-dos & Termine'],
+        todos: ['To-dos', 'Kleine Ziele & 100er-Liste'],
         all: ['Alle Habits', `${state.habits.length} Habits insgesamt`],
         year: ['2027 Übersicht', 'Jeder Tag & Streak-Verlauf']
       };
@@ -1077,6 +1186,7 @@
       document.getElementById('pageSubtitle').textContent = titles[activeTab][1];
       renderDaysPicker('createDaysPicker', createDays, 'toggleCreateDay');
       renderToday();
+      renderTodos();
       renderAll();
       renderYear();
     }
