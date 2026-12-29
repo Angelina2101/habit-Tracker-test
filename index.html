@@ -606,8 +606,79 @@
     state.checkins = state.checkins || {};
     state.events = state.events || [];
     state.pauseCreditsSpent = state.pauseCreditsSpent || 0;
-    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+   const SYNC_URL = 'https://script.google.com/macros/s/AKfycbydbb3pylsN2o0hFl_Hxq4xfB7hNsNm7tyAgeLrkJKMjOglpJ8DCjmDuT5nOXa9ajD8xQ/exec';
+const SYNC_TOKEN = '100%Sicher';
 
+let syncTimer = null;
+let isSyncing = false;
+
+function setSyncStatus(text) {
+  const el = document.getElementById('backupMeta');
+  if (el) el.textContent = text;
+}
+
+const save = () => {
+  // 1. Sofort lokal speichern (funktioniert auch offline)
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  // 2. Automatisch nach 1,2 Sek. in Google Sheets sichern (debounced)
+  if (!SYNC_URL || SYNC_URL.includes('HIER_DEINE')) return;
+  clearTimeout(syncTimer);
+  setSyncStatus('☁️ Synchronisiere…');
+  syncTimer = setTimeout(pushToSheet, 1200);
+};
+
+async function pushToSheet() {
+  if (isSyncing) return;
+  isSyncing = true;
+  try {
+    const res = await fetch(SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: SYNC_TOKEN, data: state })
+    });
+    const out = await res.json();
+    if (out.ok) {
+      state.lastBackupAt = toISO(new Date());
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSyncStatus(`☁️ Automatisch in Google Sheets gespeichert (${new Date().toLocaleTimeString('de-DE').slice(0,5)})`);
+    } else {
+      setSyncStatus('⚠️ Sync fehlgeschlagen (lokal gespeichert)');
+    }
+  } catch {
+    setSyncStatus('📴 Offline – lokal gespeichert');
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function pullFromSheet() {
+  if (!SYNC_URL || SYNC_URL.includes('HIER_DEINE')) return;
+  try {
+    const res = await fetch(`${SYNC_URL}?token=${encodeURIComponent(SYNC_TOKEN)}`);
+    const out = await res.json();
+    if (out.ok && out.data && Array.isArray(out.data.habits)) {
+      state = {
+        ...defaultData,
+        ...out.data,
+        habits: out.data.habits.map(h => ({ days: [0,1,2,3,4,5,6], ...h })),
+        logs: { ...(out.data.logs || {}) },
+        modeLogs: {
+          vacation: { ...((out.data.modeLogs && out.data.modeLogs.vacation) || {}) },
+          sick: { ...((out.data.modeLogs && out.data.modeLogs.sick) || {}) }
+        },
+        checkins: { ...(out.data.checkins || {}) },
+        todos: Array.isArray(out.data.todos) ? out.data.todos : [],
+        events: Array.isArray(out.data.events) ? out.data.events : []
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      setSyncStatus('☁️ Mit Google Sheets synchronisiert');
+    }
+  } catch {
+    setSyncStatus('📴 Offline – lokale Daten geladen');
+  }
+}
     function eventsOnDate(dateISO) {
       return state.events.filter(e => {
         const end = e.endDate || e.date;
