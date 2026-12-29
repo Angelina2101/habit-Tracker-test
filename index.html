@@ -142,8 +142,18 @@
     .event-chip {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       background: var(--sky); color: var(--sky-ink); border-radius: 16px; padding: 10px 13px;
-      margin-bottom: 8px; font-size: 0.88rem; font-weight: 600;
+      margin-bottom: 8px; font-size: 0.86rem; font-weight: 600;
     }
+    .event-chip.mode-pause { background: var(--peach); color: var(--peach-ink); }
+    .event-chip.mode-vacation { background: var(--lavender); color: var(--lavender-ink); }
+    .event-chip.mode-sick { background: var(--rose); color: var(--rose-ink); }
+
+    .mode-banner {
+      border-radius: 20px; padding: 13px 15px; margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .mode-banner.vacation { background: #f3f0fc; border-color: #dcd3f5; color: var(--lavender-ink); }
+    .mode-banner.sick { background: #fdf2f4; border-color: #f2d3da; color: var(--rose-ink); }
+    .mode-banner.pause { background: #fdf3eb; border-color: #f2dac6; color: var(--peach-ink); }
 
     .timeline-item { display: grid; grid-template-columns: 58px 1fr; gap: 12px; margin-bottom: 10px; }
     .time-col { padding-top: 12px; text-align: right; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
@@ -189,6 +199,8 @@
 
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .checkbox-line { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .checkbox-line input { width: auto; }
     input, select {
       width: 100%; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border);
       background: #f9fcfe; color: var(--text); font-size: 0.93rem;
@@ -246,14 +258,10 @@
       border-radius: 999px; background: var(--sky-ink);
     }
 
-    .sick-banner {
-      background: #fdf2f4; border: 1px solid #f2d3da; color: var(--rose-ink);
-      border-radius: 20px; padding: 13px 15px; margin-bottom: 12px;
-    }
-    .sick-add-row { display: flex; gap: 8px; margin-top: 9px; }
-    .sick-add-row button {
-      border: none; border-radius: 12px; padding: 0 13px; background: var(--rose);
-      color: var(--rose-ink); font-weight: 700; cursor: pointer; white-space: nowrap;
+    .mode-add-row { display: flex; gap: 8px; margin-top: 9px; }
+    .mode-add-row button {
+      border: none; border-radius: 12px; padding: 0 13px; background: rgba(255,255,255,0.85);
+      color: var(--text); font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
     .modal-backdrop {
@@ -315,18 +323,9 @@
       </div>
 
       <div class="stats-strip">
-        <div class="stat-box">
-          <div class="stat-val" id="statTotal2027">0</div>
-          <div class="stat-lbl">Gesamt ab 2027</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statStreak">0 Tage</div>
-          <div class="stat-lbl">Grüne Streak</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statPause">0</div>
-          <div class="stat-lbl">Pausentage</div>
-        </div>
+        <div class="stat-box"><div class="stat-val" id="statTotal2027">0</div><div class="stat-lbl">Gesamt ab 2027</div></div>
+        <div class="stat-box"><div class="stat-val" id="statStreak">0 Tage</div><div class="stat-lbl">Grüne Streak</div></div>
+        <div class="stat-box"><div class="stat-val" id="statPause">0</div><div class="stat-lbl">Pausentage</div></div>
       </div>
 
       <div class="hero-card">
@@ -358,20 +357,20 @@
       </div>
 
       <div class="card hidden" id="todayEventsCard">
-        <div style="font-weight:700; font-size:0.92rem; margin-bottom:8px;">📅 Termine heute</div>
+        <div style="font-weight:700; font-size:0.92rem; margin-bottom:8px;">📅 Termine & Ganztägiges</div>
         <div id="dayEventsList"></div>
       </div>
 
-      <div id="sickSection" class="hidden">
-        <div class="sick-banner">
-          <div style="font-weight:700;">🤒 Krankheitsmodus aktiv</div>
-          <div style="font-size:0.83rem; margin-top:2px;">Normale Habits sind pausiert.</div>
-          <div class="sick-add-row">
-            <input id="sickHabitInput" type="text" placeholder="Krankheits-Habit (z. B. Tee, Ruhe)..." />
-            <button onclick="addSickHabit()">+ Hinzufügen</button>
+      <div id="modeSection" class="hidden">
+        <div class="mode-banner" id="modeBanner">
+          <div style="font-weight:700;" id="modeBannerTitle"></div>
+          <div style="font-size:0.83rem; margin-top:2px;" id="modeBannerText"></div>
+          <div class="mode-add-row" id="modeAddRow">
+            <input id="modeHabitInput" type="text" placeholder="Eigenes Habit für diesen Modus..." />
+            <button onclick="addModeHabit()">+ Hinzufügen</button>
           </div>
         </div>
-        <div id="sickList"></div>
+        <div id="modeList"></div>
       </div>
 
       <div id="normalSection">
@@ -384,27 +383,12 @@
     <section id="view-create" class="hidden">
       <div class="form-card">
         <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">Neues Habit</div>
-        <div class="field">
-          <label for="fTitle">Name des Habits</label>
-          <input id="fTitle" type="text" placeholder="z. B. Dehnen oder Lesen" />
-        </div>
-
+        <div class="field"><label for="fTitle">Name des Habits</label><input id="fTitle" type="text" placeholder="z. B. Dehnen oder Lesen" /></div>
         <div class="two-col">
-          <div class="field">
-            <label for="fEmoji">Emoji</label>
-            <input id="fEmoji" type="text" value="🌿" maxlength="4" />
-          </div>
-          <div class="field">
-            <label for="fTime">Uhrzeit</label>
-            <input id="fTime" type="time" value="08:00" />
-          </div>
+          <div class="field"><label for="fEmoji">Emoji</label><input id="fEmoji" type="text" value="🌿" maxlength="4" /></div>
+          <div class="field"><label for="fTime">Uhrzeit</label><input id="fTime" type="time" value="08:00" /></div>
         </div>
-
-        <div class="field">
-          <label>An welchen Tagen steht es an?</label>
-          <div class="days-picker" id="createDaysPicker"></div>
-        </div>
-
+        <div class="field"><label>An welchen Tagen steht es an?</label><div class="days-picker" id="createDaysPicker"></div></div>
         <div class="two-col">
           <div class="field">
             <label for="fCat">Pastell-Kategorie</label>
@@ -424,54 +408,39 @@
             </select>
           </div>
         </div>
-
-        <div class="field" id="targetBox" style="opacity:0.45;">
-          <label for="fTarget">Tagesziel</label>
-          <input id="fTarget" type="number" min="1" value="1" disabled />
-        </div>
-
+        <div class="field" id="targetBox" style="opacity:0.45;"><label for="fTarget">Tagesziel</label><input id="fTarget" type="number" min="1" value="1" disabled /></div>
         <button class="btn-soft" onclick="createHabit()">Habit speichern</button>
         <div id="createToast" class="toast hidden">Habit gespeichert.</div>
       </div>
 
       <div class="form-card">
         <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">✅ Neues To-do anlegen</div>
-        <div class="field">
-          <label for="todoTitle">To-do (kleiner Punkt für deine Liste)</label>
-          <input id="todoTitle" type="text" placeholder="z. B. Balkonpflanzen umtopfen" />
-        </div>
+        <div class="field"><label for="todoTitle">To-do</label><input id="todoTitle" type="text" placeholder="z. B. Balkonpflanzen umtopfen" /></div>
         <div class="two-col">
-          <div class="field">
-            <label for="todoGroup">Liste / Jahr</label>
-            <select id="todoGroup">
-              <option value="2027">2027 Liste</option>
-              <option value="2026">2026 Archiv</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="todoEmoji">Emoji</label>
-            <input id="todoEmoji" type="text" value="✨" maxlength="4" />
-          </div>
+          <div class="field"><label for="todoGroup">Liste / Jahr</label><select id="todoGroup"><option value="2027">2027 Liste</option><option value="2026">2026 Archiv</option></select></div>
+          <div class="field"><label for="todoEmoji">Emoji</label><input id="todoEmoji" type="text" value="✨" maxlength="4" /></div>
         </div>
         <button class="btn-sage" onclick="addTodo()">To-do speichern</button>
         <div id="todoToast" class="toast hidden">To-do gespeichert.</div>
       </div>
 
       <div class="form-card">
-        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">📅 Neuen Termin anlegen</div>
+        <div style="font-weight:700; font-size:1.02rem; margin-bottom:10px;">📅 Termin, Geburtstag oder Urlaub anlegen</div>
         <div class="two-col">
-          <div class="field">
-            <label for="evDate">Datum</label>
-            <input id="evDate" type="date" />
-          </div>
-          <div class="field">
-            <label for="evTime">Uhrzeit</label>
-            <input id="evTime" type="time" value="10:00" />
-          </div>
+          <div class="field"><label for="evDate">Startdatum</label><input id="evDate" type="date" /></div>
+          <div class="field"><label for="evEndDate">Enddatum (optional)</label><input id="evEndDate" type="date" /></div>
         </div>
+        <label class="checkbox-line"><input id="evAllDay" type="checkbox" checked onchange="toggleEventTime()" /> Ganztägiger Termin (z. B. Geburtstag, Urlaub)</label>
+        <div class="field" id="evTimeBox"><label for="evTime">Uhrzeit</label><input id="evTime" type="time" value="10:00" /></div>
+        <div class="field"><label for="evTitle">Titel</label><input id="evTitle" type="text" placeholder="z. B. Mamas Geburtstag oder Finnland-Urlaub" /></div>
         <div class="field">
-          <label for="evTitle">Termin-Titel</label>
-          <input id="evTitle" type="text" placeholder="z. B. Zahnarzt oder Kurztrip" />
+          <label for="evImpact">Auswirkung auf deine Habits</label>
+          <select id="evImpact">
+            <option value="reminder">Nur Erinnerung (normale Habits laufen weiter)</option>
+            <option value="pause">Habits aussetzen / Pausentag (Streak bleibt geschützt)</option>
+            <option value="vacation">Urlaubs-Modus (eigene Urlaubs-Habits statt Alltag)</option>
+            <option value="sick">Krank-Modus (Krankheits-Habits statt Alltag)</option>
+          </select>
         </div>
         <button class="btn-sky" onclick="addEvent()">Termin speichern</button>
         <div id="eventToast" class="toast hidden">Termin gespeichert.</div>
@@ -481,35 +450,21 @@
     <!-- 3. TO-DOS -->
     <section id="view-todos" class="hidden">
       <div class="stats-strip">
-        <div class="stat-box">
-          <div class="stat-val" id="todoTotal">0</div>
-          <div class="stat-lbl">Insgesamt</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="todoOpen">0</div>
-          <div class="stat-lbl">Noch offen</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="todoDone">0</div>
-          <div class="stat-lbl">Erledigt</div>
-        </div>
+        <div class="stat-box"><div class="stat-val" id="todoTotal">0</div><div class="stat-lbl">Insgesamt</div></div>
+        <div class="stat-box"><div class="stat-val" id="todoOpen">0</div><div class="stat-lbl">Noch offen</div></div>
+        <div class="stat-box"><div class="stat-val" id="todoDone">0</div><div class="stat-lbl">Erledigt</div></div>
       </div>
-
       <div class="hero-card">
-        <div class="row-between">
-          <div class="filter-row" style="margin-bottom:0;">
-            <button class="chip active" id="todoFilter-all" onclick="setTodoFilter('all')">Alle</button>
-            <button class="chip" id="todoFilter-2027" onclick="setTodoFilter('2027')">2027</button>
-            <button class="chip" id="todoFilter-2026" onclick="setTodoFilter('2026')">2026</button>
-          </div>
+        <div class="filter-row" style="margin-bottom:0;">
+          <button class="chip active" id="todoFilter-all" onclick="setTodoFilter('all')">Alle</button>
+          <button class="chip" id="todoFilter-2027" onclick="setTodoFilter('2027')">2027</button>
+          <button class="chip" id="todoFilter-2026" onclick="setTodoFilter('2026')">2026</button>
         </div>
         <div class="progress-track"><div class="progress-fill" id="todoProgressBar" style="width:0%"></div></div>
         <div class="subtitle" style="margin-top:8px;" id="todoProgressText">0 % geschafft</div>
       </div>
-
       <div class="section-label">Offen</div>
       <div id="todoOpenList"></div>
-
       <div class="section-label">Erledigt</div>
       <div id="todoDoneList"></div>
     </section>
@@ -518,6 +473,9 @@
     <section id="view-all" class="hidden">
       <div class="filter-row" id="filterRow"></div>
       <div id="allList"></div>
+
+      <div class="section-label">Urlaubs-Habits</div>
+      <div id="vacationOverviewList"></div>
 
       <div class="section-label">Krankheits-Habits</div>
       <div id="sickOverviewList"></div>
@@ -536,16 +494,9 @@
     <!-- 5. JAHRESÜBERSICHT 2027 -->
     <section id="view-year" class="hidden">
       <div class="stats-2">
-        <div class="stat-box">
-          <div class="stat-val" id="yearCurrentStreak">0 Tage</div>
-          <div class="stat-lbl">Aktuelle Streak</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="yearBestStreak">0 Tage</div>
-          <div class="stat-lbl">Beste Streak 2027</div>
-        </div>
+        <div class="stat-box"><div class="stat-val" id="yearCurrentStreak">0 Tage</div><div class="stat-lbl">Aktuelle Streak</div></div>
+        <div class="stat-box"><div class="stat-val" id="yearBestStreak">0 Tage</div><div class="stat-lbl">Beste Streak 2027</div></div>
       </div>
-
       <div class="hero-card">
         <div class="row-between">
           <div>
@@ -554,12 +505,9 @@
           </div>
         </div>
         <div class="month-tabs" id="monthTabs"></div>
-        <div class="cal-weekdays">
-          <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
-        </div>
+        <div class="cal-weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
         <div class="cal-grid" id="calGrid"></div>
       </div>
-
       <div class="card" id="monthDetailCard">
         <div style="font-weight:700; font-size:0.95rem;" id="monthDetailTitle">Termine im Monat</div>
         <div id="monthEventsList" style="margin-top:8px;"></div>
@@ -581,23 +529,8 @@
       </div>
       <div class="field"><label>Wochentage</label><div class="days-picker" id="editDaysPicker"></div></div>
       <div class="two-col">
-        <div class="field">
-          <label>Kategorie</label>
-          <select id="eCat">
-            <option value="rose">Rosé · Selbstfürsorge</option>
-            <option value="sage">Salbei · Gesundheit</option>
-            <option value="lavender">Lavendel · Fokus</option>
-            <option value="peach">Pfirsich · Alltag</option>
-            <option value="sky">Himmel · Kreatives</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Art</label>
-          <select id="eType" onchange="toggleTarget('eType','eTarget','eTargetBox')">
-            <option value="check">Ja / Nein</option>
-            <option value="count">Zähler</option>
-          </select>
-        </div>
+        <div class="field"><label>Kategorie</label><select id="eCat"><option value="rose">Rosé · Selbstfürsorge</option><option value="sage">Salbei · Gesundheit</option><option value="lavender">Lavendel · Fokus</option><option value="peach">Pfirsich · Alltag</option><option value="sky">Himmel · Kreatives</option></select></div>
+        <div class="field"><label>Art</label><select id="eType" onchange="toggleTarget('eType','eTarget','eTargetBox')"><option value="check">Ja / Nein</option><option value="count">Zähler</option></select></div>
       </div>
       <div class="field" id="eTargetBox"><label>Tagesziel</label><input id="eTarget" type="number" min="1" /></div>
       <button class="btn-soft" onclick="saveEditHabit()">Änderungen speichern</button>
@@ -615,12 +548,18 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'angelinas_habits_2027_v7';
+    const STORAGE_KEY = 'angelinas_habits_2027_v8';
     const START_2027 = '2027-01-01';
     const END_2027 = '2027-12-31';
     const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
     const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     const MOODS = ['✨ Klar', '🌷 Gut', '☁️ Müde', '🌧️ Schwer', '🤒 Krank'];
+    const IMPACT_LABELS = {
+      reminder: 'Erinnerung',
+      pause: 'Aussetzen',
+      vacation: 'Urlaubs-Modus',
+      sick: 'Krank-Modus'
+    };
     const CAT_META = {
       rose: { name: 'Selbstfürsorge', cls: 'cat-rose' },
       sage: { name: 'Gesundheit', cls: 'cat-sage' },
@@ -629,22 +568,14 @@
       sky: { name: 'Kreatives', cls: 'cat-sky' }
     };
 
-    const toISO = (d) => {
-      const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-      return z.toISOString().slice(0, 10);
-    };
+    const toISO = (d) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); };
     const parseISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const addDaysISO = (iso, delta) => { const d = parseISO(iso); d.setDate(d.getDate() + delta); return toISO(d); };
     const weekdayIndex = (iso) => (parseISO(iso).getDay() + 6) % 7;
 
-    let activeTab = 'today';
-    let activeFilter = 'all';
-    let todoFilter = 'all';
-    let selectedDate = toISO(new Date());
-    let selectedMonth = 0;
-    let createDays = [0,1,2,3,4,5,6];
-    let editDays = [0,1,2,3,4,5,6];
-    let editingId = null;
+    let activeTab = 'today', activeFilter = 'all', todoFilter = 'all';
+    let selectedDate = toISO(new Date()), selectedMonth = 0;
+    let createDays = [0,1,2,3,4,5,6], editDays = [0,1,2,3,4,5,6], editingId = null;
 
     const defaultData = {
       habits: [
@@ -656,23 +587,43 @@
         { id: 's1', title: 'Warmen Tee trinken', emoji: '🍵' },
         { id: 's2', title: 'Viel Schlaf / Ruhe', emoji: '🛌' }
       ],
-      todos: [
-        { id: 't1', title: '100-To-do-Liste für 2027 anlegen', emoji: '📝', group: '2027', done: false }
+      vacationHabits: [
+        { id: 'v1', title: 'Sonnencreme & Wasser', emoji: '☀️' },
+        { id: 'v2', title: 'Moment genießen / Foto', emoji: '📸' }
       ],
-      logs: {}, sickLogs: {}, checkins: {}, events: [],
+      todos: [{ id: 't1', title: '100-To-do-Liste für 2027 anlegen', emoji: '📝', group: '2027', done: false }],
+      logs: {}, modeLogs: { vacation: {}, sick: {} }, checkins: {}, events: [],
       pauseCreditsSpent: 0, lastBackupAt: null, backupSnoozeUntil: null
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
     state.habits = (state.habits || []).map(h => ({ days: [0,1,2,3,4,5,6], ...h }));
     state.sickHabits = state.sickHabits || [];
+    state.vacationHabits = state.vacationHabits || [];
     state.todos = state.todos || [];
     state.logs = state.logs || {};
-    state.sickLogs = state.sickLogs || {};
+    state.modeLogs = state.modeLogs || { vacation: {}, sick: {} };
     state.checkins = state.checkins || {};
     state.events = state.events || [];
     state.pauseCreditsSpent = state.pauseCreditsSpent || 0;
     const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function eventsOnDate(dateISO) {
+      return state.events.filter(e => {
+        const end = e.endDate || e.date;
+        return dateISO >= e.date && dateISO <= end;
+      });
+    }
+
+    function getEffectiveMode(dateISO) {
+      const evs = eventsOnDate(dateISO);
+      const ci = getCheckin(dateISO);
+      if (ci.checked && ci.mood === '🤒 Krank') return 'sick';
+      if (evs.some(e => e.impact === 'sick')) return 'sick';
+      if (evs.some(e => e.impact === 'vacation')) return 'vacation';
+      if (evs.some(e => e.impact === 'pause')) return 'pause';
+      return 'normal';
+    }
 
     function getVal(id, dateISO) { return Number((state.logs[dateISO] || {})[id] || 0); }
     function setVal(id, dateISO, v) { state.logs[dateISO] = state.logs[dateISO] || {}; state.logs[dateISO][id] = Math.max(0, v); save(); render(); }
@@ -684,48 +635,29 @@
       return state.habits.filter(h => (h.days || [0,1,2,3,4,5,6]).includes(idx));
     }
 
-    function addTodo() {
-      const title = document.getElementById('todoTitle').value.trim();
-      if (!title) return;
-      const group = document.getElementById('todoGroup').value || '2027';
-      const emoji = document.getElementById('todoEmoji').value.trim() || '✨';
-      state.todos.unshift({ id: crypto.randomUUID(), title, emoji, group, done: false });
-      document.getElementById('todoTitle').value = '';
-      save();
-      const toast = document.getElementById('todoToast');
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 1800);
-      renderTodos();
+    function modeListFor(mode) { return mode === 'vacation' ? state.vacationHabits : state.sickHabits; }
+    function isModeDone(mode, id, dateISO) { return Boolean(((state.modeLogs[mode] || {})[dateISO] || {})[id]); }
+    function toggleModeHabit(mode, id) {
+      state.modeLogs[mode] = state.modeLogs[mode] || {};
+      state.modeLogs[mode][selectedDate] = state.modeLogs[mode][selectedDate] || {};
+      state.modeLogs[mode][selectedDate][id] = !state.modeLogs[mode][selectedDate][id];
+      save(); render();
     }
-    function toggleTodo(id) {
-      const t = state.todos.find(x => x.id === id);
-      if (!t) return;
-      t.done = !t.done;
-      save();
-      renderTodos();
-    }
-    function deleteTodo(id) {
-      state.todos = state.todos.filter(x => x.id !== id);
-      save();
-      renderTodos();
-    }
-    function setTodoFilter(f) {
-      todoFilter = f;
-      ['all','2027','2026'].forEach(k => document.getElementById(`todoFilter-${k}`).classList.toggle('active', k === f));
-      renderTodos();
-    }
-
-    function isSickDone(id, dateISO) { return Boolean((state.sickLogs[dateISO] || {})[id]); }
-    function toggleSickHabit(id) { state.sickLogs[selectedDate] = state.sickLogs[selectedDate] || {}; state.sickLogs[selectedDate][id] = !state.sickLogs[selectedDate][id]; save(); render(); }
-    function addSickHabit() {
-      const input = document.getElementById('sickHabitInput');
+    function addModeHabit() {
+      const mode = getEffectiveMode(selectedDate);
+      if (mode !== 'vacation' && mode !== 'sick') return;
+      const input = document.getElementById('modeHabitInput');
       const title = input.value.trim();
       if (!title) return;
-      state.sickHabits.push({ id: crypto.randomUUID(), title, emoji: '🩺' });
+      modeListFor(mode).push({ id: crypto.randomUUID(), title, emoji: mode === 'vacation' ? '🌴' : '🩺' });
       input.value = '';
       save(); render();
     }
-    function deleteSickHabit(id) { state.sickHabits = state.sickHabits.filter(h => h.id !== id); save(); render(); }
+    function deleteModeHabit(mode, id) {
+      if (mode === 'vacation') state.vacationHabits = state.vacationHabits.filter(h => h.id !== id);
+      else state.sickHabits = state.sickHabits.filter(h => h.id !== id);
+      save(); render();
+    }
 
     function getCheckin(dateISO) { return state.checkins[dateISO] || { checked: false, mood: '🌷 Gut', paused: false }; }
     function toggleCheckin() { const cur = getCheckin(selectedDate); state.checkins[selectedDate] = { ...cur, checked: !cur.checked }; save(); render(); }
@@ -735,61 +667,52 @@
       const todayISO = toISO(new Date());
       if (dateISO < START_2027) return { code: 'neutral', label: 'Vor 2027' };
       const ci = getCheckin(dateISO);
-      if (ci.paused) return { code: 'green', label: 'Pausentag' };
-      if (!ci.checked && dateISO >= todayISO) return { code: 'neutral', label: 'Offen (grau)' };
+      const mode = getEffectiveMode(dateISO);
+      if (ci.paused || mode === 'pause') return { code: 'green', label: 'Pausentag' };
 
+      if (mode === 'vacation' || mode === 'sick') {
+        const list = modeListFor(mode);
+        const done = list.filter(h => isModeDone(mode, h.id, dateISO)).length;
+        if (!ci.checked && dateISO >= todayISO) return { code: 'neutral', label: mode === 'vacation' ? 'Urlaub (grau)' : 'Krank (grau)' };
+        return (!list.length || done === list.length)
+          ? { code: 'green', label: mode === 'vacation' ? 'Grün · Urlaub' : 'Grün · Krank' }
+          : { code: 'orange', label: 'Orange · Modus' };
+      }
+
+      if (!ci.checked && dateISO >= todayISO) return { code: 'neutral', label: 'Offen (grau)' };
       const dayHabits = habitsForDate(dateISO);
       const anyTracked = dayHabits.some(h => getVal(h.id, dateISO) > 0);
       if (!ci.checked && dateISO < todayISO) {
         return anyTracked ? { code: 'orange', label: 'Orange · Kein Check-in' } : { code: 'red', label: 'Rot · Nicht eingecheckt' };
       }
 
-      if (ci.mood === '🤒 Krank') {
-        const sick = state.sickHabits;
-        const done = sick.filter(h => isSickDone(h.id, dateISO)).length;
-        return (!sick.length || done === sick.length)
-          ? { code: 'green', label: 'Grün · Krank-Plan' }
-          : { code: 'orange', label: 'Orange · Krank-Plan' };
-      }
-
       const doneCount = dayHabits.filter(h => getVal(h.id, dateISO) >= h.target).length;
-      const allDone = dayHabits.length === 0 || doneCount === dayHabits.length;
-      return allDone ? { code: 'green', label: 'Grün · Alles geschafft' } : { code: 'orange', label: 'Orange · Teilweise' };
+      return (dayHabits.length === 0 || doneCount === dayHabits.length)
+        ? { code: 'green', label: 'Grün · Alles geschafft' }
+        : { code: 'orange', label: 'Orange · Teilweise' };
     }
 
     function calc2027Stats() {
       const todayISO = toISO(new Date());
-      let totalCompletedHabits = 0;
-      let greenDaysSince2027 = 0;
+      let totalCompletedHabits = 0, greenDaysSince2027 = 0;
       const dates = new Set([...Object.keys(state.logs), ...Object.keys(state.checkins)]);
-
       for (const d of dates) {
         if (d < START_2027 || d > todayISO) continue;
-        for (const h of state.habits) {
-          if (getVal(h.id, d) >= h.target) totalCompletedHabits++;
-        }
+        for (const h of state.habits) if (getVal(h.id, d) >= h.target) totalCompletedHabits++;
         if (getDayStatus(d).code === 'green') greenDaysSince2027++;
       }
+      const availablePauseDays = Math.max(0, Math.floor(greenDaysSince2027 / 7) - state.pauseCreditsSpent);
 
-      const earnedPauseDays = Math.floor(greenDaysSince2027 / 7);
-      const availablePauseDays = Math.max(0, earnedPauseDays - state.pauseCreditsSpent);
-
-      let currentStreak = 0;
-      let cursor = todayISO;
+      let currentStreak = 0, cursor = todayISO;
       if (cursor >= START_2027 && getDayStatus(cursor).code !== 'green') cursor = addDaysISO(cursor, -1);
-      while (cursor >= START_2027 && getDayStatus(cursor).code === 'green') {
-        currentStreak++;
-        cursor = addDaysISO(cursor, -1);
-      }
+      while (cursor >= START_2027 && getDayStatus(cursor).code === 'green') { currentStreak++; cursor = addDaysISO(cursor, -1); }
 
       let bestStreak = 0, run = 0, dCur = START_2027;
       const limit = todayISO < END_2027 ? todayISO : END_2027;
       while (dCur <= limit) {
-        if (getDayStatus(dCur).code === 'green') { run++; if (run > bestStreak) bestStreak = run; }
-        else run = 0;
+        if (getDayStatus(dCur).code === 'green') { run++; if (run > bestStreak) bestStreak = run; } else run = 0;
         dCur = addDaysISO(dCur, 1);
       }
-
       return { totalCompletedHabits, currentStreak, bestStreak, availablePauseDays };
     }
 
@@ -810,13 +733,22 @@
       save(); render();
     }
 
+    function toggleEventTime() {
+      const allDay = document.getElementById('evAllDay').checked;
+      document.getElementById('evTimeBox').classList.toggle('hidden', allDay);
+    }
     function addEvent() {
       const date = document.getElementById('evDate').value || selectedDate;
-      const time = document.getElementById('evTime').value || '10:00';
+      const endDateRaw = document.getElementById('evEndDate').value;
+      const endDate = endDateRaw && endDateRaw >= date ? endDateRaw : date;
+      const allDay = document.getElementById('evAllDay').checked;
+      const time = allDay ? 'Ganztägig' : (document.getElementById('evTime').value || '10:00');
       const title = document.getElementById('evTitle').value.trim();
+      const impact = document.getElementById('evImpact').value || 'reminder';
       if (!title) return;
-      state.events.push({ id: crypto.randomUUID(), date, time, title });
+      state.events.push({ id: crypto.randomUUID(), date, endDate, allDay, time, title, impact });
       document.getElementById('evTitle').value = '';
+      document.getElementById('evEndDate').value = '';
       save();
       const toast = document.getElementById('eventToast');
       toast.classList.remove('hidden');
@@ -825,76 +757,66 @@
     }
     function deleteEvent(id) { state.events = state.events.filter(e => e.id !== id); save(); render(); }
 
+    function addTodo() {
+      const title = document.getElementById('todoTitle').value.trim();
+      if (!title) return;
+      state.todos.unshift({ id: crypto.randomUUID(), title, emoji: document.getElementById('todoEmoji').value.trim() || '✨', group: document.getElementById('todoGroup').value || '2027', done: false });
+      document.getElementById('todoTitle').value = '';
+      save();
+      const toast = document.getElementById('todoToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1800);
+      renderTodos();
+    }
+    function toggleTodo(id) { const t = state.todos.find(x => x.id === id); if (t) { t.done = !t.done; save(); renderTodos(); } }
+    function deleteTodo(id) { state.todos = state.todos.filter(x => x.id !== id); save(); renderTodos(); }
+    function setTodoFilter(f) { todoFilter = f; ['all','2027','2026'].forEach(k => document.getElementById(`todoFilter-${k}`).classList.toggle('active', k === f)); renderTodos(); }
+
     function renderDaysPicker(containerId, arr, onToggleName) {
       document.getElementById(containerId).innerHTML = WEEKDAYS.map((lbl, idx) =>
         `<button type="button" class="day-toggle ${arr.includes(idx) ? 'active' : ''}" onclick="${onToggleName}(${idx})">${lbl}</button>`
       ).join('');
     }
-    function toggleCreateDay(idx) {
-      createDays = createDays.includes(idx) ? createDays.filter(d => d !== idx) : [...createDays, idx].sort();
-      if (!createDays.length) createDays = [idx];
-      renderDaysPicker('createDaysPicker', createDays, 'toggleCreateDay');
-    }
-    function toggleEditDay(idx) {
-      editDays = editDays.includes(idx) ? editDays.filter(d => d !== idx) : [...editDays, idx].sort();
-      if (!editDays.length) editDays = [idx];
-      renderDaysPicker('editDaysPicker', editDays, 'toggleEditDay');
-    }
-
+    function toggleCreateDay(idx) { createDays = createDays.includes(idx) ? createDays.filter(d => d !== idx) : [...createDays, idx].sort(); if (!createDays.length) createDays = [idx]; renderDaysPicker('createDaysPicker', createDays, 'toggleCreateDay'); }
+    function toggleEditDay(idx) { editDays = editDays.includes(idx) ? editDays.filter(d => d !== idx) : [...editDays, idx].sort(); if (!editDays.length) editDays = [idx]; renderDaysPicker('editDaysPicker', editDays, 'toggleEditDay'); }
     function toggleTarget(typeId, targetId, boxId) {
       const isCount = document.getElementById(typeId).value === 'count';
       const el = document.getElementById(targetId);
-      el.disabled = !isCount;
-      document.getElementById(boxId).style.opacity = isCount ? '1' : '0.45';
-      if (isCount && Number(el.value) < 2) el.value = 3;
-      if (!isCount) el.value = 1;
+      el.disabled = !isCount; document.getElementById(boxId).style.opacity = isCount ? '1' : '0.45';
+      if (isCount && Number(el.value) < 2) el.value = 3; if (!isCount) el.value = 1;
     }
-
     function createHabit() {
-      const title = document.getElementById('fTitle').value.trim();
-      if (!title) return;
-      const emoji = document.getElementById('fEmoji').value.trim() || '✨';
-      const time = document.getElementById('fTime').value || '09:00';
-      const cat = document.getElementById('fCat').value;
+      const title = document.getElementById('fTitle').value.trim(); if (!title) return;
       const type = document.getElementById('fType').value;
-      const target = type === 'count' ? Math.max(1, Number(document.getElementById('fTarget').value) || 1) : 1;
-
-      state.habits.push({ id: crypto.randomUUID(), title, emoji, time, days: [...createDays], cat, type, target });
-      save();
-      document.getElementById('fTitle').value = '';
-      const toast = document.getElementById('createToast');
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 1800);
+      state.habits.push({
+        id: crypto.randomUUID(), title,
+        emoji: document.getElementById('fEmoji').value.trim() || '✨',
+        time: document.getElementById('fTime').value || '09:00',
+        days: [...createDays], cat: document.getElementById('fCat').value, type,
+        target: type === 'count' ? Math.max(1, Number(document.getElementById('fTarget').value) || 1) : 1
+      });
+      save(); document.getElementById('fTitle').value = '';
+      const toast = document.getElementById('createToast'); toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 1800);
       render();
     }
-
     function openEditModal(id) {
-      const h = state.habits.find(x => x.id === id);
-      if (!h) return;
-      editingId = id;
-      editDays = [...(h.days || [0,1,2,3,4,5,6])];
-      document.getElementById('eTitle').value = h.title;
-      document.getElementById('eEmoji').value = h.emoji;
-      document.getElementById('eTime').value = h.time;
-      document.getElementById('eCat').value = h.cat;
-      document.getElementById('eType').value = h.type;
-      document.getElementById('eTarget').value = h.target;
-      toggleTarget('eType', 'eTarget', 'eTargetBox');
-      renderDaysPicker('editDaysPicker', editDays, 'toggleEditDay');
+      const h = state.habits.find(x => x.id === id); if (!h) return;
+      editingId = id; editDays = [...(h.days || [0,1,2,3,4,5,6])];
+      document.getElementById('eTitle').value = h.title; document.getElementById('eEmoji').value = h.emoji;
+      document.getElementById('eTime').value = h.time; document.getElementById('eCat').value = h.cat;
+      document.getElementById('eType').value = h.type; document.getElementById('eTarget').value = h.target;
+      toggleTarget('eType', 'eTarget', 'eTargetBox'); renderDaysPicker('editDaysPicker', editDays, 'toggleEditDay');
       document.getElementById('editModal').classList.remove('hidden');
     }
     function closeEditModal() { document.getElementById('editModal').classList.add('hidden'); editingId = null; }
     function saveEditHabit() {
-      const h = state.habits.find(x => x.id === editingId);
-      if (!h) return;
+      const h = state.habits.find(x => x.id === editingId); if (!h) return;
       h.title = document.getElementById('eTitle').value.trim() || h.title;
       h.emoji = document.getElementById('eEmoji').value.trim() || h.emoji;
       h.time = document.getElementById('eTime').value || h.time;
-      h.cat = document.getElementById('eCat').value;
-      h.type = document.getElementById('eType').value;
+      h.cat = document.getElementById('eCat').value; h.type = document.getElementById('eType').value;
       h.target = h.type === 'count' ? Math.max(1, Number(document.getElementById('eTarget').value) || 1) : 1;
-      h.days = [...editDays];
-      save(); closeEditModal(); render();
+      h.days = [...editDays]; save(); closeEditModal(); render();
     }
     function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id); save(); render(); }
 
@@ -913,82 +835,42 @@
 
     function snoozeBackupReminder() { state.backupSnoozeUntil = addDaysISO(toISO(new Date()), 7); save(); renderToday(); }
     function updateBackupBanner() {
-      const banner = document.getElementById('backupBanner');
-      if (!banner) return;
+      const banner = document.getElementById('backupBanner'); if (!banner) return;
       const todayISO = toISO(new Date());
       if (state.backupSnoozeUntil && todayISO < state.backupSnoozeUntil) { banner.classList.add('hidden'); return; }
       const hasData = state.habits.length > 0 || Object.keys(state.logs).length > 0 || state.todos.length > 0;
       if (!hasData) { banner.classList.add('hidden'); return; }
       const daysSince = state.lastBackupAt ? Math.floor((parseISO(todayISO) - parseISO(state.lastBackupAt)) / 86400000) : null;
       if (daysSince === null || daysSince >= 14) {
-        document.getElementById('backupBannerText').textContent = daysSince === null
-          ? 'Du hast noch kein JSON-Backup exportiert. Ein Klick reicht für volle Sicherheit.'
-          : `Dein letztes Backup ist ${daysSince} Tage her.`;
+        document.getElementById('backupBannerText').textContent = daysSince === null ? 'Du hast noch kein JSON-Backup exportiert.' : `Dein letztes Backup ist ${daysSince} Tage her.`;
         banner.classList.remove('hidden');
       } else banner.classList.add('hidden');
     }
-
     function exportJSON() {
-      state.lastBackupAt = toISO(new Date());
-      state.backupSnoozeUntil = null;
-      save();
+      state.lastBackupAt = toISO(new Date()); state.backupSnoozeUntil = null; save();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `angelinas-habits-2027-${toISO(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      render();
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `angelinas-habits-2027-${toISO(new Date())}.json`; a.click(); URL.revokeObjectURL(url); render();
     }
     function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.habits)) { state = { ...defaultData, ...parsed }; save(); render(); }
-        } catch { alert('Ungültige JSON-Datei.'); }
-      };
+      reader.onload = () => { try { const p = JSON.parse(reader.result); if (Array.isArray(p.habits)) { state = { ...defaultData, ...p }; save(); render(); } } catch { alert('Ungültige JSON-Datei.'); } };
       reader.readAsText(file);
     }
 
     function renderTodos() {
       const items = state.todos.filter(t => todoFilter === 'all' || (t.group || '2027') === todoFilter);
-      const openItems = items.filter(t => !t.done);
-      const doneItems = items.filter(t => t.done);
-      const total = items.length;
-      const done = doneItems.length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-
+      const openItems = items.filter(t => !t.done), doneItems = items.filter(t => t.done);
+      const total = items.length, done = doneItems.length, pct = total ? Math.round((done / total) * 100) : 0;
       document.getElementById('todoTotal').textContent = total;
       document.getElementById('todoOpen').textContent = openItems.length;
       document.getElementById('todoDone').textContent = done;
       document.getElementById('todoProgressBar').style.width = `${pct}%`;
       document.getElementById('todoProgressText').textContent = `${done} von ${total} erledigt (${pct} %)`;
-
-      const renderCard = (t) => `
-        <div class="card ${t.done ? 'done' : ''}">
-          <div class="row-between">
-            <div>
-              <div class="habit-title"><span>${t.emoji || '✨'}</span><span class="label">${t.title}</span></div>
-              <span class="tag cat-sky">${t.group || '2027'}</span>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button class="check-btn" onclick="toggleTodo('${t.id}')">${t.done ? '✓' : ''}</button>
-              <button class="btn-del" onclick="deleteTodo('${t.id}')">✕</button>
-            </div>
-          </div>
-        </div>`;
-
-      document.getElementById('todoOpenList').innerHTML = openItems.length
-        ? openItems.map(renderCard).join('')
-        : '<div class="empty">Keine offenen To-dos – leg neue unter „Anlegen“ an.</div>';
-
-      document.getElementById('todoDoneList').innerHTML = doneItems.length
-        ? doneItems.map(renderCard).join('')
-        : '<div class="empty">Noch keine erledigten To-dos.</div>';
+      const card = (t) => `<div class="card ${t.done ? 'done' : ''}"><div class="row-between"><div><div class="habit-title"><span>${t.emoji || '✨'}</span><span class="label">${t.title}</span></div><span class="tag cat-sky">${t.group || '2027'}</span></div><div style="display:flex; gap:6px; align-items:center;"><button class="check-btn" onclick="toggleTodo('${t.id}')">${t.done ? '✓' : ''}</button><button class="btn-del" onclick="deleteTodo('${t.id}')">✕</button></div></div></div>`;
+      document.getElementById('todoOpenList').innerHTML = openItems.length ? openItems.map(card).join('') : '<div class="empty">Keine offenen To-dos.</div>';
+      document.getElementById('todoDoneList').innerHTML = doneItems.length ? doneItems.map(card).join('') : '<div class="empty">Noch keine erledigten To-dos.</div>';
     }
 
     function renderToday() {
@@ -999,67 +881,69 @@
       document.getElementById('statPause').textContent = stats.availablePauseDays;
 
       const d = parseISO(selectedDate);
-      const offset = (d.getDay() + 6) % 7;
-      const monday = new Date(d); monday.setDate(d.getDate() - offset);
+      const monday = new Date(d); monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
       const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
       document.getElementById('weekRangeLabel').textContent = `Woche: ${toISO(monday).slice(5)} – ${toISO(sunday).slice(5)}`;
-
       document.getElementById('weekStrip').innerHTML = WEEKDAYS.map((name, i) => {
         const cur = new Date(monday); cur.setDate(monday.getDate() + i);
-        const iso = toISO(cur);
-        const st = getDayStatus(iso);
+        const iso = toISO(cur), st = getDayStatus(iso);
         const dot = st.code === 'green' ? '●' : st.code === 'orange' ? '◐' : st.code === 'red' ? '○' : '·';
-        return `<div class="week-day is-${st.code} ${iso === selectedDate ? 'selected' : ''}" onclick="selectedDate='${iso}'; render();">
-          <div class="wd-name">${name}${iso === todayISO ? '*' : ''}</div>
-          <div class="wd-num">${cur.getDate()}</div>
-          <div class="wd-dot">${dot}</div>
-        </div>`;
+        return `<div class="week-day is-${st.code} ${iso === selectedDate ? 'selected' : ''}" onclick="selectedDate='${iso}'; render();"><div class="wd-name">${name}${iso === todayISO ? '*' : ''}</div><div class="wd-num">${cur.getDate()}</div><div class="wd-dot">${dot}</div></div>`;
       }).join('');
 
       const st = getDayStatus(selectedDate);
-      const pill = document.getElementById('dayStatusPill');
-      pill.className = `status-pill ${st.code}`;
-      pill.textContent = st.label;
+      const pill = document.getElementById('dayStatusPill'); pill.className = `status-pill ${st.code}`; pill.textContent = st.label;
       document.getElementById('dayStatusText').textContent = 'Grau bis zum Check-in · Rot erst nach Tagesende';
 
       const ci = getCheckin(selectedDate);
       document.getElementById('checkinBtn').textContent = ci.checked ? 'Eingecheckt ✓' : 'Einchecken';
       document.getElementById('pauseBtn').classList.toggle('hidden', !(selectedDate >= START_2027 && stats.availablePauseDays > 0 && st.code !== 'green'));
       document.getElementById('undoPauseBtn').classList.toggle('hidden', !ci.paused);
+      document.getElementById('moodRow').innerHTML = MOODS.map(m => `<button class="mood-btn ${m === '🤒 Krank' ? 'sick' : ''} ${ci.mood === m && ci.checked ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`).join('');
 
-      document.getElementById('moodRow').innerHTML = MOODS.map(m =>
-        `<button class="mood-btn ${m === '🤒 Krank' ? 'sick' : ''} ${ci.mood === m && ci.checked ? 'active' : ''}" onclick="setMood('${m}')">${m}</button>`
-      ).join('');
-
-      const dayEvs = state.events.filter(e => e.date === selectedDate).sort((a,b) => a.time.localeCompare(b.time));
+      const dayEvs = eventsOnDate(selectedDate);
       const evCard = document.getElementById('todayEventsCard');
       evCard.classList.toggle('hidden', dayEvs.length === 0);
       if (dayEvs.length > 0) {
-        document.getElementById('dayEventsList').innerHTML = dayEvs.map(e =>
-          `<div class="event-chip"><span>${e.time} · ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`
-        ).join('');
+        document.getElementById('dayEventsList').innerHTML = dayEvs.map(e => {
+          const span = e.endDate && e.endDate !== e.date ? `${e.date}–${e.endDate}` : e.time;
+          return `<div class="event-chip mode-${e.impact || 'reminder'}"><span>${span} · ${e.title} (${IMPACT_LABELS[e.impact || 'reminder']})</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`;
+        }).join('');
       }
 
-      const sickMode = ci.checked && ci.mood === '🤒 Krank';
-      document.getElementById('sickSection').classList.toggle('hidden', !sickMode);
-      document.getElementById('normalSection').classList.toggle('hidden', sickMode);
-
-      if (sickMode) {
-        const sick = state.sickHabits;
-        const done = sick.filter(h => isSickDone(h.id, selectedDate)).length;
-        document.getElementById('progressText').textContent = `${done} von ${sick.length} Krankheits-Habits erledigt`;
-        document.getElementById('progressBar').style.width = `${sick.length ? Math.round((done/sick.length)*100) : 100}%`;
-        document.getElementById('sickList').innerHTML = sick.map(h => {
-          const isD = isSickDone(h.id, selectedDate);
-          return `<div class="card ${isD ? 'done' : ''}"><div class="row-between">
-            <div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div>
-            <button class="check-btn" onclick="toggleSickHabit('${h.id}')">${isD ? '✓' : ''}</button>
-          </div></div>`;
-        }).join('');
+      const mode = getEffectiveMode(selectedDate);
+      const modeSec = document.getElementById('modeSection');
+      const normSec = document.getElementById('normalSection');
+      if (mode === 'vacation' || mode === 'sick' || mode === 'pause') {
+        modeSec.classList.remove('hidden'); normSec.classList.add('hidden');
+        const banner = document.getElementById('modeBanner');
+        banner.className = `mode-banner ${mode}`;
+        const addRow = document.getElementById('modeAddRow');
+        if (mode === 'pause') {
+          document.getElementById('modeBannerTitle').textContent = '⏸️ Habits an diesem Tag ausgesetzt';
+          document.getElementById('modeBannerText').textContent = 'Durch deinen Termin ist der Tag als Pausentag geschützt.';
+          addRow.classList.add('hidden');
+          document.getElementById('modeList').innerHTML = '';
+          document.getElementById('progressText').textContent = 'Pausentag aktiv';
+          document.getElementById('progressBar').style.width = '100%';
+        } else {
+          addRow.classList.remove('hidden');
+          const list = modeListFor(mode);
+          const done = list.filter(h => isModeDone(mode, h.id, selectedDate)).length;
+          document.getElementById('modeBannerTitle').textContent = mode === 'vacation' ? '🌴 Urlaubs-Modus aktiv' : '🤒 Krankheitsmodus aktiv';
+          document.getElementById('modeBannerText').textContent = mode === 'vacation' ? 'Statt Alltag laufen deine Urlaubs-Habits.' : 'Normale Habits sind pausiert.';
+          document.getElementById('progressText').textContent = `${done} von ${list.length} erledigt`;
+          document.getElementById('progressBar').style.width = `${list.length ? Math.round((done/list.length)*100) : 100}%`;
+          document.getElementById('modeList').innerHTML = list.map(h => {
+            const isD = isModeDone(mode, h.id, selectedDate);
+            return `<div class="card ${isD ? 'done' : ''}"><div class="row-between"><div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div><button class="check-btn" onclick="toggleModeHabit('${mode}','${h.id}')">${isD ? '✓' : ''}</button></div></div>`;
+          }).join('');
+        }
         updateBackupBanner();
         return;
       }
 
+      modeSec.classList.add('hidden'); normSec.classList.remove('hidden');
       const sorted = habitsForDate(selectedDate).sort((a, b) => a.time.localeCompare(b.time));
       const doneCount = sorted.filter(h => getVal(h.id, selectedDate) >= h.target).length;
       document.getElementById('progressText').textContent = `${doneCount} von ${sorted.length} Habits erledigt`;
@@ -1068,105 +952,65 @@
       const nowHHMM = new Date().toTimeString().slice(0, 5);
       const nextOpen = sorted.find(h => getVal(h.id, selectedDate) < h.target && h.time >= nowHHMM);
       const el = document.getElementById('todayList');
-      if (!sorted.length) {
-        el.innerHTML = '<div class="empty">Für diesen Wochentag sind keine Habits geplant.</div>';
-        updateBackupBanner();
-        return;
-      }
+      if (!sorted.length) { el.innerHTML = '<div class="empty">Für diesen Wochentag sind keine Habits geplant.</div>'; updateBackupBanner(); return; }
       el.innerHTML = sorted.map(h => {
-        const val = getVal(h.id, selectedDate);
-        const done = val >= h.target;
-        const cat = CAT_META[h.cat] || CAT_META.rose;
+        const val = getVal(h.id, selectedDate), done = val >= h.target, cat = CAT_META[h.cat] || CAT_META.rose;
         const isNow = nextOpen && nextOpen.id === h.id && selectedDate === todayISO;
         const control = h.type === 'check'
           ? `<button class="check-btn" onclick="toggleCheck('${h.id}', ${h.target})">${done ? '✓' : ''}</button>`
           : `<div class="stepper"><button onclick="stepCount('${h.id}', -1)">−</button><span>${val}/${h.target}</span><button onclick="stepCount('${h.id}', 1)">+</button></div>`;
-        return `<div class="timeline-item">
-          <div class="time-col"><div>${h.time}</div>${isNow ? '<div class="now-tag">Jetzt</div>' : ''}</div>
-          <div class="card ${done ? 'done' : ''}"><div class="row-between">
-            <div><div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div><span class="tag ${cat.cls}">${cat.name}</span></div>
-            ${control}
-          </div></div>
-        </div>`;
+        return `<div class="timeline-item"><div class="time-col"><div>${h.time}</div>${isNow ? '<div class="now-tag">Jetzt</div>' : ''}</div><div class="card ${done ? 'done' : ''}"><div class="row-between"><div><div class="habit-title"><span>${h.emoji}</span><span class="label">${h.title}</span></div><span class="tag ${cat.cls}">${cat.name}</span></div>${control}</div></div></div>`;
       }).join('');
-
       updateBackupBanner();
     }
 
     function renderAll() {
       const filters = [['all', 'Alle'], ...Object.entries(CAT_META).map(([k, v]) => [k, v.name])];
-      document.getElementById('filterRow').innerHTML = filters.map(([k, lbl]) =>
-        `<button class="chip ${activeFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${lbl}</button>`
-      ).join('');
-
+      document.getElementById('filterRow').innerHTML = filters.map(([k, lbl]) => `<button class="chip ${activeFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${lbl}</button>`).join('');
       const items = state.habits.filter(h => activeFilter === 'all' || h.cat === activeFilter).sort((a,b) => a.time.localeCompare(b.time));
       const todayISO = toISO(new Date());
       document.getElementById('allList').innerHTML = items.length ? items.map(h => {
-        const cat = CAT_META[h.cat] || CAT_META.rose;
-        const daysTxt = (h.days || [0,1,2,3,4,5,6]).map(i => WEEKDAYS[i]).join(', ');
-        let count2027 = 0;
-        for (const d of Object.keys(state.logs)) {
-          if (d >= START_2027 && d <= todayISO && getVal(h.id, d) >= h.target) count2027++;
-        }
-        return `<div class="card"><div class="row-between" style="align-items:flex-start;">
-          <div>
-            <div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div>
-            <div class="meta-line"><span>🕒 ${h.time}</span><span>📆 ${daysTxt}</span><span>🏆 2027: ${count2027}×</span></div>
-            <span class="tag ${cat.cls}">${cat.name}</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-edit" onclick="openEditModal('${h.id}')">Bearbeiten</button>
-            <button class="btn-del" onclick="deleteHabit('${h.id}')">✕</button>
-          </div>
-        </div></div>`;
-      }).join('') : '<div class="empty">Keine Habits in dieser Kategorie.</div>';
+        const cat = CAT_META[h.cat] || CAT_META.rose, daysTxt = (h.days || [0,1,2,3,4,5,6]).map(i => WEEKDAYS[i]).join(', ');
+        let count2027 = 0; for (const d of Object.keys(state.logs)) if (d >= START_2027 && d <= todayISO && getVal(h.id, d) >= h.target) count2027++;
+        return `<div class="card"><div class="row-between" style="align-items:flex-start;"><div><div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div><div class="meta-line"><span>🕒 ${h.time}</span><span>📆 ${daysTxt}</span><span>🏆 2027: ${count2027}×</span></div><span class="tag ${cat.cls}">${cat.name}</span></div><div style="display:flex; gap:6px;"><button class="btn-edit" onclick="openEditModal('${h.id}')">Bearbeiten</button><button class="btn-del" onclick="deleteHabit('${h.id}')">✕</button></div></div></div>`;
+      }).join('') : '<div class="empty">Keine Habits.</div>';
+
+      document.getElementById('vacationOverviewList').innerHTML = state.vacationHabits.length
+        ? state.vacationHabits.map(h => `<div class="card"><div class="row-between"><div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div><button class="btn-del" onclick="deleteModeHabit('vacation','${h.id}')">✕</button></div></div>`).join('')
+        : '<div class="empty">Keine Urlaubs-Habits.</div>';
 
       document.getElementById('sickOverviewList').innerHTML = state.sickHabits.length
-        ? state.sickHabits.map(h => `<div class="card"><div class="row-between"><div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div><button class="btn-del" onclick="deleteSickHabit('${h.id}')">✕</button></div></div>`).join('')
-        : '<div class="empty">Keine Krankheits-Habits hinterlegt.</div>';
+        ? state.sickHabits.map(h => `<div class="card"><div class="row-between"><div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div><button class="btn-del" onclick="deleteModeHabit('sick','${h.id}')">✕</button></div></div>`).join('')
+        : '<div class="empty">Keine Krankheits-Habits.</div>';
 
-      document.getElementById('backupMeta').textContent = state.lastBackupAt
-        ? `Automatisch lokal gespeichert · Letztes JSON-Backup: ${state.lastBackupAt}`
-        : 'Automatisch lokal gespeichert · Noch kein JSON-Backup exportiert';
+      document.getElementById('backupMeta').textContent = state.lastBackupAt ? `Letztes JSON-Backup: ${state.lastBackupAt}` : 'Noch kein JSON-Backup exportiert';
     }
 
     function renderYear() {
       const stats = calc2027Stats();
       document.getElementById('yearCurrentStreak').textContent = `${stats.currentStreak} Tage`;
       document.getElementById('yearBestStreak').textContent = `${stats.bestStreak} Tage`;
-
-      document.getElementById('monthTabs').innerHTML = MONTHS.map((name, idx) =>
-        `<button class="chip ${selectedMonth === idx ? 'active' : ''}" onclick="selectedMonth=${idx}; renderYear();">${name.slice(0,3)}</button>`
-      ).join('');
-
+      document.getElementById('monthTabs').innerHTML = MONTHS.map((name, idx) => `<button class="chip ${selectedMonth === idx ? 'active' : ''}" onclick="selectedMonth=${idx}; renderYear();">${name.slice(0,3)}</button>`).join('');
       const firstDayOffset = (new Date(2027, selectedMonth, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(2027, selectedMonth + 1, 0).getDate();
-      const eventDates = new Set(state.events.map(e => e.date));
-
-      let g = 0, o = 0, r = 0;
-      const cells = [];
+      let g = 0, o = 0, r = 0; const cells = [];
       for (let i = 0; i < firstDayOffset; i++) cells.push('<div class="cal-empty"></div>');
-
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `2027-${String(selectedMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-        const st = getDayStatus(iso).code;
-        if (st === 'green') g++; else if (st === 'orange') o++; else if (st === 'red') r++;
-        const hasEv = eventDates.has(iso) ? '<span class="cal-ev-dot"></span>' : '';
-        cells.push(`
-          <button class="cal-day is-${st} ${iso === selectedDate ? 'selected' : ''}" onclick="selectedDate='${iso}'; switchTab('today');">
-            <span class="cal-num">${day}</span>${hasEv}
-          </button>`);
+        const st = getDayStatus(iso).code; if (st === 'green') g++; else if (st === 'orange') o++; else if (st === 'red') r++;
+        const hasEv = eventsOnDate(iso).length > 0 ? '<span class="cal-ev-dot"></span>' : '';
+        cells.push(`<button class="cal-day is-${st} ${iso === selectedDate ? 'selected' : ''}" onclick="selectedDate='${iso}'; switchTab('today');"><span class="cal-num">${day}</span>${hasEv}</button>`);
       }
-
       document.getElementById('monthCalTitle').textContent = `${MONTHS[selectedMonth]} 2027`;
       document.getElementById('monthSummaryText').textContent = `Grün: ${g} · Orange: ${o} · Rot: ${r}`;
       document.getElementById('calGrid').innerHTML = cells.join('');
 
-      const prefix = `2027-${String(selectedMonth+1).padStart(2,'0')}-`;
-      const evs = state.events.filter(e => e.date.startsWith(prefix)).sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+      const mStart = `2027-${String(selectedMonth+1).padStart(2,'0')}-01`;
+      const mEnd = `2027-${String(selectedMonth+1).padStart(2,'0')}-${String(daysInMonth).padStart(2,'0')}`;
+      const evs = state.events.filter(e => e.date <= mEnd && (e.endDate || e.date) >= mStart).sort((a,b) => a.date.localeCompare(b.date));
       document.getElementById('monthDetailTitle').textContent = `Termine im ${MONTHS[selectedMonth]} 2027`;
       document.getElementById('monthEventsList').innerHTML = evs.length
-        ? evs.map(e => `<div class="event-chip"><span>${e.date} · ${e.time} – ${e.title}</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`).join('')
+        ? evs.map(e => `<div class="event-chip mode-${e.impact || 'reminder'}"><span>${e.date}${e.endDate && e.endDate !== e.date ? '–'+e.endDate : ''} · ${e.title} (${IMPACT_LABELS[e.impact || 'reminder']})</span><button class="btn-del" onclick="deleteEvent('${e.id}')">✕</button></div>`).join('')
         : '<div class="subtitle">Keine Termine in diesem Monat.</div>';
     }
 
@@ -1174,7 +1018,6 @@
       const todayISO = toISO(new Date());
       const evDateInput = document.getElementById('evDate');
       if (evDateInput && !evDateInput.value) evDateInput.value = selectedDate >= START_2027 ? selectedDate : START_2027;
-
       const titles = {
         today: ['Heute', selectedDate === todayISO ? 'Angelinas sanfter Tagesplan' : `Tag: ${selectedDate}`],
         create: ['Anlegen', 'Habits, To-dos & Termine'],
@@ -1185,10 +1028,7 @@
       document.getElementById('pageTitle').textContent = titles[activeTab][0];
       document.getElementById('pageSubtitle').textContent = titles[activeTab][1];
       renderDaysPicker('createDaysPicker', createDays, 'toggleCreateDay');
-      renderToday();
-      renderTodos();
-      renderAll();
-      renderYear();
+      renderToday(); renderTodos(); renderAll(); renderYear();
     }
 
     render();
