@@ -431,7 +431,7 @@
           <div class="field"><label for="evEndDate">Enddatum (optional)</label><input id="evEndDate" type="date" /></div>
         </div>
         <label class="checkbox-line"><input id="evAllDay" type="checkbox" checked onchange="toggleEventTime()" /> Ganztägiger Termin (z. B. Geburtstag, Urlaub)</label>
-        <div class="field" id="evTimeBox"><label for="evTime">Uhrzeit</label><input id="evTime" type="time" value="10:00" /></div>
+        <div class="field hidden" id="evTimeBox"><label for="evTime">Uhrzeit</label><input id="evTime" type="time" value="10:00" /></div>
         <div class="field"><label for="evTitle">Titel</label><input id="evTitle" type="text" placeholder="z. B. Mamas Geburtstag oder Finnland-Urlaub" /></div>
         <div class="field">
           <label for="evImpact">Auswirkung auf deine Habits</label>
@@ -482,9 +482,10 @@
 
       <div class="card" style="margin-top:14px;">
         <div style="font-weight:700; font-size:0.92rem;">Backup & Auto-Speicherung</div>
-        <div class="subtitle" id="backupMeta">Automatisch lokal im Browser gespeichert</div>
+        <div class="subtitle" id="backupMeta">☁️ Google Sheets Sync bereit…</div>
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <button class="chip active" onclick="exportJSON()">JSON Backup exportieren</button>
+          <button class="chip active" onclick="pushToSheet(true)">Jetzt mit Google Sheets syncen</button>
+          <button class="chip" onclick="exportJSON()">JSON Backup exportieren</button>
           <button class="chip" onclick="document.getElementById('importFile').click()">JSON Import</button>
           <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importJSON(event)" />
         </div>
@@ -549,6 +550,11 @@
 
   <script>
     const STORAGE_KEY = 'angelinas_habits_2027_v8';
+    const SYNC_URL = 'https://script.google.com/macros/s/AKfycbzcGRB5aI5qK86O4R5V081t3-ZKN98E8PA1uPpwMD2ZzyjpByyYD3-i8AxYpLEfLo3IDg/exec';
+    const SYNC_TOKEN = '100%Sicher';
+    const DB_NAME = 'AngelinasHabitsDB';
+    const STORE_NAME = 'stateStore';
+
     const START_2027 = '2027-01-01';
     const END_2027 = '2027-12-31';
     const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -576,6 +582,8 @@
     let activeTab = 'today', activeFilter = 'all', todoFilter = 'all';
     let selectedDate = toISO(new Date()), selectedMonth = 0;
     let createDays = [0,1,2,3,4,5,6], editDays = [0,1,2,3,4,5,6], editingId = null;
+    let syncTimer = null, isSyncing = false;
+    let lastSyncMessage = '☁️ Google Sheets Sync bereit…';
 
     const defaultData = {
       habits: [
@@ -596,89 +604,116 @@
       pauseCreditsSpent: 0, lastBackupAt: null, backupSnoozeUntil: null
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
-    state.habits = (state.habits || []).map(h => ({ days: [0,1,2,3,4,5,6], ...h }));
-    state.sickHabits = state.sickHabits || [];
-    state.vacationHabits = state.vacationHabits || [];
-    state.todos = state.todos || [];
-    state.logs = state.logs || {};
-    state.modeLogs = state.modeLogs || { vacation: {}, sick: {} };
-    state.checkins = state.checkins || {};
-    state.events = state.events || [];
-    state.pauseCreditsSpent = state.pauseCreditsSpent || 0;
-   const SYNC_URL = 'https://script.google.com/macros/s/AKfycbydbb3pylsN2o0hFl_Hxq4xfB7hNsNm7tyAgeLrkJKMjOglpJ8DCjmDuT5nOXa9ajD8xQ/exec';
-const SYNC_TOKEN = '100%Sicher';
-
-let syncTimer = null;
-let isSyncing = false;
-
-function setSyncStatus(text) {
-  const el = document.getElementById('backupMeta');
-  if (el) el.textContent = text;
-}
-
-const save = () => {
-  // 1. Sofort lokal speichern (funktioniert auch offline)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-  // 2. Automatisch nach 1,2 Sek. in Google Sheets sichern (debounced)
-  if (!SYNC_URL || SYNC_URL.includes('HIER_DEINE')) return;
-  clearTimeout(syncTimer);
-  setSyncStatus('☁️ Synchronisiere…');
-  syncTimer = setTimeout(pushToSheet, 1200);
-};
-
-async function pushToSheet() {
-  if (isSyncing) return;
-  isSyncing = true;
-  try {
-    const res = await fetch(SYNC_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ token: SYNC_TOKEN, data: state })
-    });
-    const out = await res.json();
-    if (out.ok) {
-      state.lastBackupAt = toISO(new Date());
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setSyncStatus(`☁️ Automatisch in Google Sheets gespeichert (${new Date().toLocaleTimeString('de-DE').slice(0,5)})`);
-    } else {
-      setSyncStatus('⚠️ Sync fehlgeschlagen (lokal gespeichert)');
-    }
-  } catch {
-    setSyncStatus('📴 Offline – lokal gespeichert');
-  } finally {
-    isSyncing = false;
-  }
-}
-
-async function pullFromSheet() {
-  if (!SYNC_URL || SYNC_URL.includes('HIER_DEINE')) return;
-  try {
-    const res = await fetch(`${SYNC_URL}?token=${encodeURIComponent(SYNC_TOKEN)}`);
-    const out = await res.json();
-    if (out.ok && out.data && Array.isArray(out.data.habits)) {
-      state = {
+    function normalizeState(raw) {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      return {
         ...defaultData,
-        ...out.data,
-        habits: out.data.habits.map(h => ({ days: [0,1,2,3,4,5,6], ...h })),
-        logs: { ...(out.data.logs || {}) },
+        ...src,
+        habits: Array.isArray(src.habits) ? src.habits.map(h => ({ days: [0,1,2,3,4,5,6], ...h })) : defaultData.habits,
+        sickHabits: Array.isArray(src.sickHabits) ? src.sickHabits : defaultData.sickHabits,
+        vacationHabits: Array.isArray(src.vacationHabits) ? src.vacationHabits : defaultData.vacationHabits,
+        todos: Array.isArray(src.todos) ? src.todos : defaultData.todos,
+        logs: { ...(src.logs || {}) },
         modeLogs: {
-          vacation: { ...((out.data.modeLogs && out.data.modeLogs.vacation) || {}) },
-          sick: { ...((out.data.modeLogs && out.data.modeLogs.sick) || {}) }
+          vacation: { ...((src.modeLogs && src.modeLogs.vacation) || {}) },
+          sick: { ...((src.modeLogs && src.modeLogs.sick) || {}) }
         },
-        checkins: { ...(out.data.checkins || {}) },
-        todos: Array.isArray(out.data.todos) ? out.data.todos : [],
-        events: Array.isArray(out.data.events) ? out.data.events : []
+        checkins: { ...(src.checkins || {}) },
+        events: Array.isArray(src.events) ? src.events : [],
+        pauseCreditsSpent: Number(src.pauseCreditsSpent || 0)
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
-      setSyncStatus('☁️ Mit Google Sheets synchronisiert');
     }
-  } catch {
-    setSyncStatus('📴 Offline – lokale Daten geladen');
-  }
-}
+
+    let state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+
+    function setSyncStatus(text) {
+      lastSyncMessage = text;
+      const el = document.getElementById('backupMeta');
+      if (el) el.textContent = text;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('no idb'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIDB(data) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(data, STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    async function requestPersistentStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        try { await navigator.storage.persist(); } catch (_) {}
+      }
+    }
+
+    const save = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      saveToIDB(state);
+      if (!SYNC_URL) return;
+      clearTimeout(syncTimer);
+      setSyncStatus('☁️ Synchronisiere…');
+      syncTimer = setTimeout(() => pushToSheet(false), 1200);
+    };
+
+    async function pushToSheet(manual = false) {
+      if (isSyncing || !SYNC_URL) return;
+      isSyncing = true;
+      setSyncStatus('☁️ Synchronisiere…');
+      try {
+        const res = await fetch(SYNC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: SYNC_TOKEN, data: state })
+        });
+        const out = await res.json();
+        if (out.ok) {
+          state.lastBackupAt = toISO(new Date());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setSyncStatus(`☁️ Automatisch in Google Sheets gespeichert (${new Date().toLocaleTimeString('de-DE').slice(0,5)})`);
+          if (manual) alert('Erfolgreich in Google Sheets gespeichert!');
+        } else {
+          setSyncStatus('⚠️ Sync fehlgeschlagen: ' + (out.error || 'Token prüfen'));
+          if (manual) alert('Sync fehlgeschlagen: ' + (out.error || 'Token prüfen'));
+        }
+      } catch {
+        setSyncStatus('📴 Offline – lokal gespeichert');
+        if (manual) alert('Keine Verbindung zu Google Sheets – Daten sind lokal gespeichert.');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullFromSheet() {
+      if (!SYNC_URL) return;
+      try {
+        const res = await fetch(`${SYNC_URL}?token=${encodeURIComponent(SYNC_TOKEN)}`);
+        const out = await res.json();
+        if (out.ok && out.data && Array.isArray(out.data.habits)) {
+          state = normalizeState(out.data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveToIDB(state);
+          setSyncStatus('☁️ Mit Google Sheets synchronisiert');
+          render();
+        } else if (out.ok && !out.data) {
+          setSyncStatus('☁️ Verbunden – erste Änderung speichert in Sheets');
+        } else {
+          setSyncStatus('⚠️ Token/Zugriff in Apps Script prüfen');
+        }
+      } catch {
+        setSyncStatus('📴 Offline – lokale Daten geladen');
+      }
+    }
+
     function eventsOnDate(dateISO) {
       return state.events.filter(e => {
         const end = e.endDate || e.date;
@@ -926,8 +961,17 @@ async function pullFromSheet() {
     function importJSON(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { try { const p = JSON.parse(reader.result); if (Array.isArray(p.habits)) { state = { ...defaultData, ...p }; save(); render(); } } catch { alert('Ungültige JSON-Datei.'); } };
+      reader.onload = () => {
+        try {
+          const p = JSON.parse(reader.result);
+          if (!Array.isArray(p.habits)) return alert('Ungültige JSON-Datei.');
+          state = normalizeState(p);
+          save(); render();
+          alert('Backup erfolgreich geladen (inkl. abgehakter Habits).');
+        } catch { alert('Ungültige JSON-Datei.'); }
+      };
       reader.readAsText(file);
+      e.target.value = '';
     }
 
     function renderTodos() {
@@ -1054,7 +1098,7 @@ async function pullFromSheet() {
         ? state.sickHabits.map(h => `<div class="card"><div class="row-between"><div class="habit-title"><span>${h.emoji}</span><span>${h.title}</span></div><button class="btn-del" onclick="deleteModeHabit('sick','${h.id}')">✕</button></div></div>`).join('')
         : '<div class="empty">Keine Krankheits-Habits.</div>';
 
-      document.getElementById('backupMeta').textContent = state.lastBackupAt ? `Letztes JSON-Backup: ${state.lastBackupAt}` : 'Noch kein JSON-Backup exportiert';
+      document.getElementById('backupMeta').textContent = lastSyncMessage;
     }
 
     function renderYear() {
@@ -1102,7 +1146,9 @@ async function pullFromSheet() {
       renderToday(); renderTodos(); renderAll(); renderYear();
     }
 
+    requestPersistentStorage();
     render();
+    pullFromSheet();
   </script>
 </body>
 </html>
